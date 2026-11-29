@@ -15,7 +15,7 @@
 vegapunk:
   image:
     repository: ghcr.io/npty/vegapunk
-    tag: c0e647cf672a8a4931e8e12bdee9fd4a8a8a1b46
+    tag: 31a048d11543ec1b248fe935e0da3c33e5447107
     pullPolicy: IfNotPresent
 
   imagePullSecrets:
