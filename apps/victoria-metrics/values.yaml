@@ -80,6 +80,11 @@ kubeProxy: { enabled: false }
 prometheus-node-exporter:
   hostRootFsMount:
     mountPropagation: None
+  # K12 mounts /run/user twice, which makes every scrape log a duplicate-metric
+  # error. Overriding extraArgs replaces the chart default, so both flags stay.
+  extraArgs:
+    - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/user|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
+    - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|erofs|sysfs|tracefs)$
 defaultRules:
   groups:
     etcd: { enabled: false }
