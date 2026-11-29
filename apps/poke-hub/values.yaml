@@ -61,6 +61,9 @@ web-app:
       value: https://rag.npty.online
     - name: STIRLING_PDF_MCP_URL
       value: https://pdf.npty.online/mcp
+    # Enables the read-only logs.* tools. In-cluster only: VictoriaLogs has no auth.
+    - name: VICTORIA_LOGS_BASE_URL
+      value: http://vlsingle-victoria-metrics-vmks.monitoring.svc.cluster.local:9428
     # Actual downloads persist on the PVC so restarts do not re-download budgets.
     - name: ACTUAL_DATA_DIR
       value: /data/.actual-data-poke
