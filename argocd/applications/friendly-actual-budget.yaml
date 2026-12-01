@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: friendly-actual-budget
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/npty/k12-infra.git
+    targetRevision: HEAD
+    path: apps/friendly-actual-budget
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: friendly-actual-budget
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

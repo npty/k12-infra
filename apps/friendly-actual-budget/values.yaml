@@ -1,0 +1,73 @@
+web-app:
+  replicaCount: 1
+  strategy:
+    type: Recreate
+  image:
+    repository: ghcr.io/npty/friendly-actual-budget
+    tag: pending
+    pullPolicy: IfNotPresent
+  containerPort: 3000
+  service:
+    port: 80
+    targetPort: 3000
+    nodePort: 30085
+  imagePullSecrets:
+    - name: ghcr-pull
+  host: voice-budget-k12.npty.online
+  env:
+    - name: NODE_ENV
+      value: "production"
+    - name: PORT
+      value: "3000"
+    - name: ACTUAL_SERVER_URL
+      value: "https://budget.npty.online"
+    - name: TEXT_PARSE_PROVIDER
+      value: "gemini"
+    - name: GEMINI_MODEL
+      value: "gemini-3.1-flash-lite"
+    - name: OPENAI_TRANSCRIPTION_MODEL
+      value: "gpt-4o-mini-transcribe"
+    - name: K12_QUEUE_URL
+      value: "https://queue.npty.online"
+    - name: OTEL_EXPORTER_OTLP_ENDPOINT
+      value: "https://otlp.npty.online/insert/opentelemetry"
+    - name: OTEL_SERVICE_NAME
+      value: "friendly-actual-budget-k12"
+  secretEnv:
+    - name: ACTUAL_PASSWORD
+      secretName: friendly-actual-budget-secrets
+      key: ACTUAL_PASSWORD
+    - name: ACTUAL_THAI_BUDGET_SYNC_ID
+      secretName: friendly-actual-budget-secrets
+      key: ACTUAL_THAI_BUDGET_SYNC_ID
+    - name: ACTUAL_UAE_BUDGET_SYNC_ID
+      secretName: friendly-actual-budget-secrets
+      key: ACTUAL_UAE_BUDGET_SYNC_ID
+    - name: API_ACCESS_TOKEN
+      secretName: friendly-actual-budget-secrets
+      key: API_ACCESS_TOKEN
+    - name: GEMINI_API_KEY
+      secretName: friendly-actual-budget-secrets
+      key: GEMINI_API_KEY
+    - name: OPENAI_API_KEY
+      secretName: friendly-actual-budget-secrets
+      key: OPENAI_API_KEY
+    - name: AI_GATEWAY_API_KEY
+      secretName: friendly-actual-budget-secrets
+      key: AI_GATEWAY_API_KEY
+    - name: QUEUE_TOKEN
+      secretName: friendly-actual-budget-secrets
+      key: QUEUE_TOKEN
+    - name: QUEUE_WORKER_SECRET
+      secretName: friendly-actual-budget-secrets
+      key: QUEUE_WORKER_SECRET
+    - name: OTEL_INGEST_AUTH
+      secretName: friendly-actual-budget-secrets
+      key: OTEL_INGEST_AUTH
+  persistence:
+    enabled: true
+    size: 1Gi
+    mountPath: /data
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: "1", memory: 1Gi }
