@@ -150,6 +150,13 @@ config:
       conditions:
         - "[STATUS] == 200"
         - "[CERTIFICATE_EXPIRATION] > 720h"
+    - name: Friendly Actual Budget
+      group: k12-apps
+      url: "https://voice-budget-k12.npty.online/health"
+      interval: 60s
+      conditions:
+        - "[STATUS] == 200"
+        - "[CERTIFICATE_EXPIRATION] > 720h"
     - name: Wallet Queue
       group: k12-apps
       # Root path 404s by design ({"error":"Not found"}); /health is 200.
