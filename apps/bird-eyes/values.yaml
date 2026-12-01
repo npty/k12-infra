@@ -25,7 +25,7 @@ web-app:
 
   image:
     repository: ghcr.io/npty/bird-eyes
-    tag: 6eb609f224038fec57732383fcca6ae3d588dc99
+    tag: 0c9a2e2ead8253043b561f618a0784e98714f1fd
     pullPolicy: IfNotPresent
 
   containerPort: 3000
