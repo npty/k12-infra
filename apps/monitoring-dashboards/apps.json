@@ -14,7 +14,7 @@
   {
     "slug": "euro-sapporo-itinerary", "title": "Euro Sapporo Itinerary", "kind": "k8s", "ns": "euro-sapporo-itinerary",
     "host": "sapporo-k12.npty.online", "tagline": "Sapporo itinerary web app (listens on :8080)",
-    "notes": "No Gatus endpoint. Pods ready reads 0 until the app is deployed to K12; the log panels fill in once it writes logs."
+    "notes": "No Gatus endpoint. Pods ready reads 0% until the app is deployed to K12; the log panels fill in once it writes logs."
   },
   {
     "slug": "manga-reader", "title": "Manga Reader", "kind": "k8s", "ns": "manga-reader",
@@ -39,7 +39,7 @@
   {
     "slug": "vegapunk", "title": "Vegapunk", "kind": "k8s", "ns": "vegapunk",
     "host": "rag.npty.online", "tagline": "Nextcloud RAG: web, indexer, qdrant",
-    "notes": "Three workloads in one namespace: web (Next.js on Bun), indexer (document indexing worker) and qdrant (vector store; its access log dominates the line count). No Gatus endpoint, so health comes from Pods ready, Restarts and Errors."
+    "notes": "Three workloads in one namespace, one pod each (not replicas, no HA): web (Next.js on Bun), indexer (document indexing worker) and qdrant (vector store; its access log dominates the line count). No Gatus endpoint, so health comes from Pods ready, Restarts and Errors."
   },
   {
     "slug": "wallet-queue", "title": "Wallet Queue", "kind": "k8s", "ns": "wallet-queue",

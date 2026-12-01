@@ -163,9 +163,14 @@ def app_dashboard(a):
         else:
             xs = [0, 6, 12, 18]
         w = 4 if gatus else 6
-        tiles.append(stat(ids, "Pods ready", [pq(f'sum(kube_pod_status_ready{{namespace="{ns}",condition="true"}}) or vector(0)', instant=True)],
-                          xs[0], y, w, 4, steps((RED, None), (GREEN, 1)),
-                          desc=f"Ready pods in namespace {ns}. 0 means nothing is running."))
+        # A pod count reads like replicas/HA, but most apps run one pod per workload. Show the share ready instead.
+        ready = f'sum(kube_pod_status_ready{{namespace="{ns}",condition="true"}})'
+        total = f'count(kube_pod_status_phase{{namespace="{ns}",phase!="Succeeded"}} == 1)'
+        tiles.append(stat(ids, "Pods ready", [pq(f'({ready} / {total} * 100) or vector(0)', instant=True)],
+                          xs[0], y, w, 4, steps((RED, None), (ORANGE, 1), (GREEN, 100)), unit="percent", decimals=0,
+                          desc=f"Share of pods in namespace {ns} that are ready (finished Job pods excluded). "
+                               "100% = every pod is up; 0% = nothing is running. "
+                               "Not a replica count: each workload usually runs a single pod, so this says nothing about high availability."))
         tiles.append(stat(ids, "Restarts", [pq(f'sum(increase(kube_pod_container_status_restarts_total{{namespace="{ns}"}}[$__range])) or vector(0)', instant=True)],
                           xs[1], y, w, 4, steps((GREEN, None), (ORANGE, 1), (RED, 3)), decimals=0,
                           desc="Container restarts in the selected time range."))

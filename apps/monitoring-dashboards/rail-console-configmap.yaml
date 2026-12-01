@@ -246,7 +246,7 @@ data:
           "id": 4,
           "type": "stat",
           "title": "Pods ready",
-          "description": "Ready pods in namespace rail-console. 0 means nothing is running.",
+          "description": "Share of pods in namespace rail-console that are ready (finished Job pods excluded). 100% = every pod is up; 0% = nothing is running. Not a replica count: each workload usually runs a single pod, so this says nothing about high availability.",
           "datasource": {
             "type": "prometheus",
             "uid": "VictoriaMetrics"
@@ -264,7 +264,7 @@ data:
                 "type": "prometheus",
                 "uid": "VictoriaMetrics"
               },
-              "expr": "sum(kube_pod_status_ready{namespace=\"rail-console\",condition=\"true\"}) or vector(0)",
+              "expr": "(sum(kube_pod_status_ready{namespace=\"rail-console\",condition=\"true\"}) / count(kube_pod_status_phase{namespace=\"rail-console\",phase!=\"Succeeded\"} == 1) * 100) or vector(0)",
               "legendFormat": "__auto",
               "instant": true,
               "range": false
@@ -275,7 +275,7 @@ data:
               "color": {
                 "mode": "thresholds"
               },
-              "unit": "short",
+              "unit": "percent",
               "noValue": "0",
               "thresholds": {
                 "mode": "absolute",
@@ -285,12 +285,17 @@ data:
                     "value": null
                   },
                   {
-                    "color": "green",
+                    "color": "orange",
                     "value": 1
+                  },
+                  {
+                    "color": "green",
+                    "value": 100
                   }
                 ]
               },
-              "mappings": []
+              "mappings": [],
+              "decimals": 0
             },
             "overrides": []
           },
