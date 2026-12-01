@@ -4,7 +4,7 @@ web-app:
     type: Recreate
   image:
     repository: ghcr.io/npty/friendly-actual-budget
-    tag: pending
+    tag: b7e79fbdd83f06fa1da9b43c1103dd7f97a2f340
     pullPolicy: IfNotPresent
   containerPort: 3000
   service:
