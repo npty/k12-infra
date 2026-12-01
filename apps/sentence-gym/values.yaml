@@ -42,6 +42,11 @@ secretEnv:
     secretName: sentence-gym-secrets
     key: typesafe-api-key
     optional: true
+  # Sign-in passphrase for history sync (and agent routes need AGENT_API_TOKEN).
+  - name: SENTENCE_GYM_PASSPHRASE
+    secretName: sentence-gym-secrets
+    key: sentence-gym-passphrase
+    optional: true
 
 resources:
   requests:
