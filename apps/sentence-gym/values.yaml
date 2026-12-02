@@ -34,10 +34,6 @@ secretEnv:
     secretName: sentence-gym-secrets
     key: postgres-url
     optional: true
-  - name: OPENROUTER_API_KEY
-    secretName: sentence-gym-secrets
-    key: openrouter-api-key
-    optional: true
   - name: TYPESAFE_API_KEY
     secretName: sentence-gym-secrets
     key: typesafe-api-key
