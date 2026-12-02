@@ -30,10 +30,6 @@ env:
 # (secret sentence-gym-secrets), then redeploy. Optional: the pod runs
 # fine without them until they are set.
 secretEnv:
-  - name: POSTGRES_URL
-    secretName: sentence-gym-secrets
-    key: postgres-url
-    optional: true
   - name: TYPESAFE_API_KEY
     secretName: sentence-gym-secrets
     key: typesafe-api-key
@@ -47,8 +43,8 @@ secretEnv:
     secretName: sentence-gym-secrets
     key: agent-api-token
     optional: true
-  # The coach uses Gemini (OpenAI-compatible endpoint) when this key is set;
-  # the same key the voice-budget app uses. Without it the app falls back to OpenRouter.
+  # The coach uses Gemini (OpenAI-compatible endpoint); the same key the
+  # voice-budget app uses. Without it the coach answers 503.
   - name: GEMINI_API_KEY
     secretName: sentence-gym-secrets
     key: gemini-api-key
@@ -61,6 +57,18 @@ resources:
   limits:
     cpu: "1"
     memory: 1Gi
+
+# History sync: one Postgres pod in this namespace (chart renders POSTGRES_URL
+# from the password in sentence-gym-secrets / postgres-password).
+postgres:
+  enabled: true
+  database: sentence_gym
+  user: sentence_gym
+  passwordSecret:
+    name: sentence-gym-secrets
+    key: postgres-password
+  persistence:
+    size: 2Gi
 
 persistence:
   enabled: false

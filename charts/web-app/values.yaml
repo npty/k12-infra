@@ -65,3 +65,24 @@ persistence:
   enabled: false
   size: 1Gi
   mountPath: /data
+
+# Optional in-cluster Postgres (single StatefulSet + PVC + ClusterIP Service).
+# When enabled the app gets POSTGRES_URL pointing at it, built from the
+# password in the Secret below (create the key by hand; never commit it).
+postgres:
+  enabled: false
+  image: postgres:17-alpine
+  database: app
+  user: app
+  passwordSecret:
+    name: app-secrets
+    key: postgres-password
+  persistence:
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
