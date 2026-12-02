@@ -6,7 +6,7 @@ Each builder takes the gen module `H` (panel helpers), a panel-id counter and th
 Log contracts the dashboards depend on:
   poke-hub               action:capability.call  toolName, status (completed|failed), durationMs   (already shipped)
   friendly-actual-budget action:<operation>      status, durationMs; action:http-request method, path, httpStatus
-  sentence-gym           event:user.action       action, outcome (ok|failed), duration_ms         (needs app change)
+  sentence-gym           event:user.action       action, outcome (ok|failed), duration_ms, detail, value
                          event:api.request       route, method, status, duration_ms               (already shipped)
   vegapunk               event:query.completed   channel, outcome (ok|not_found|failed), duration_ms (needs app change)
   bird-eyes              source of truth: npty/bird-eyes api/_lib/log.ts. market is crypto|us|set|lse
@@ -181,30 +181,86 @@ def sentence_gym(H, ids, y):
     act = f"{ns} event:user.action"
     api = f"{ns} event:api.request"
     lat = _lat_thr(H, 1000, 3000)
-    P = [_section(H, ids, y, "What learners do")]
+    blue = H.steps((H.BLUE, None))
+    P = [_section(H, ids, y, "Practice")]
     y += 1
-    P.append(_hero(H, ids, "Actions", f"{act} | stats count() n", 0, y, 6, 5, H.steps((H.BLUE, None)),
-                   desc="User actions logged by the app (event user.action) in the selected range.", no_value="n/a"))
-    P.append(_hero(H, ids, "Failed actions", f"{act} outcome:failed | stats count() n", 6, y, 6, 5,
+
+    def count(title, action, x, w, desc, extra="", thr=blue):
+        return _hero(H, ids, title, f"{act} action:{action} {extra} | stats count() n", x, y, w, 5, thr, desc=desc, no_value="0")
+
+    # Row 1: what was produced and done
+    P.append(count("Challenges generated", "situation_generated", 0, 4,
+                   "Teammate messages written by the AI coach (a failed call is not counted).", "outcome:ok"))
+    P.append(count("Sets started", "set_started", 4, 4, "Daily sets opened, including extra sets."))
+    P.append(count("Sets completed", "set_completed", 8, 4, "Sets finished with Finish the set."))
+    P.append(count("Replies submitted", "coach_graded", 12, 4, "Written replies graded by the coach.", "outcome:ok"))
+    P.append(count("Fixes settled", "fix_settled", 16, 4, "Marked slips fixed, fixed with a hint, or shown."))
+    P.append(count("Recall answers", "recall_answered", 20, 4, "Recall cards answered or shown at the start of a set."))
+    y += 5
+
+    # Row 2: quality and health
+    P.append(_hero(H, ids, "Completion rate",
+                   f"{act} | stats count() if (action:set_completed) done, count() if (action:set_started) started "
+                   f"| filter started:>0 | math done*100/started as pct | fields pct", 0, y, 4, 5,
+                   H.steps((H.RED, None), (H.ORANGE, 40), (H.GREEN, 70)), unit="percent", decimals=0,
+                   desc="Sets completed as a share of sets started.", no_value="n/a"))
+    P.append(_hero(H, ids, "First-draft score", f"{act} action:coach_graded outcome:ok | stats avg(value) v", 4, y, 4, 5,
+                   H.steps((H.RED, None), (H.ORANGE, 55), (H.GREEN, 70)), decimals=0,
+                   desc="Average English score of first drafts (0-100).", no_value="n/a"))
+    P.append(_hero(H, ids, "Offline scenarios",
+                   f"{act} action:set_started | stats count() if (detail:local) local, count() total "
+                   f"| filter total:>0 | math local*100/total as pct | fields pct", 8, y, 4, 5,
+                   H.steps((H.GREEN, None), (H.ORANGE, 20), (H.RED, 50)), unit="percent", decimals=0,
+                   desc="Sets that used a built-in scenario because the AI did not answer in time.", no_value="n/a"))
+    P.append(count("Phrases practised", "phrase_practised", 12, 4, "Times Practise today started a set with a chosen phrase."))
+    P.append(_hero(H, ids, "Failed actions", f"{act} outcome:failed | stats count() n", 16, y, 4, 5,
                    H.steps((H.GREEN, None), (H.ORANGE, 1), (H.RED, 5)), desc="Actions that ended failed."))
-    P.append(_hero(H, ids, "API requests", f"{api} | stats count() n", 12, y, 6, 5, H.steps((H.BLUE, None)),
-                   desc="Server API requests (event api.request)."))
-    P.append(_hero(H, ids, "Slow API (p95)", f"{api} | stats quantile(0.95, duration_ms) p95", 18, y, 6, 5, lat,
+    P.append(_hero(H, ids, "Slow API (p95)", f"{api} | stats quantile(0.95, duration_ms) p95", 20, y, 4, 5, lat,
                    unit="ms", desc="95% of API requests finish faster than this.", no_value="n/a"))
     y += 5
 
+    # Trends
+    daily = "action:in(situation_generated, set_started, coach_graded, set_completed)"
+    P.append(H.timeseries(
+        ids, "Challenges, replies and sets per hour",
+        [H.lq(f"{act} {daily} outcome:ok | stats by (action) count() n", "A", "statsRange", "1h")],
+        0, y, 12, 8, stack=False,
+        desc="situation_generated = challenges, coach_graded = replies, set_started / set_completed = sets."))
+    P.append(H.timeseries(
+        ids, "First-draft score per hour",
+        [H.lq(f"{act} action:coach_graded outcome:ok | stats avg(value) score", "A", "statsRange", "1h")],
+        12, y, 12, 8, desc="Average first-draft score of replies, hourly."))
+    y += 8
+
+    # Breakdown tables
+    def by_detail(title, action, header, x, w, desc, extra=""):
+        return _table(H, ids, title, f"{act} action:{action} {extra} | stats by (detail) count() times | sort by (times desc)",
+                      x, y, w, 8, ("detail", header), [("times", "Times", "bar", None)], desc=desc,
+                      no_value="Waiting for events")
+
+    P.append(by_detail("Fix outcomes", "fix_settled", "How it ended", 0, 6,
+                       "self = fixed alone, hint = fixed with a hint, shown = answer shown, mine = kept as written."))
+    P.append(by_detail("Recall answers", "recall_answered", "Answer", 6, 6,
+                       "correct, miss, unchanged (left as it was) or shown."))
+    P.append(by_detail("Slips per reply", "coach_graded", "Slips found", 12, 6,
+                       "How many slips the coach found in each graded reply (slips_0 = clean first draft).", "outcome:ok"))
+    P.append(by_detail("Scenario kinds", "situation_generated", "Kind", 18, 6,
+                       "Kinds of teammate message the AI wrote.", "outcome:ok"))
+    y += 8
+
+    # Every action
     P.append(_table(
-        H, ids, "Actions leaderboard",
+        H, ids, "All actions",
         f"{act} | stats by (action) count() times, count() if (outcome:failed) failed, quantile(0.5, duration_ms) p50, "
-        f"quantile(0.95, duration_ms) p95 | sort by (times desc) | limit 30",
-        0, y, 12, 10, ("action", "Action"),
+        f"quantile(0.95, duration_ms) p95 | sort by (times desc) | limit 40",
+        0, y, 12, 12, ("action", "Action"),
         [("times", "Times", "bar", None), ("failed", "Failed", "fail", None), ("p50", "Median", "ms", lat),
          ("p95", "p95", "ms", lat)],
-        desc="How many times each action was performed, most used first.", no_value="Waiting for user.action events"))
+        desc="Every logged action, most used first. Browser actions have no duration.", no_value="Waiting for user.action events"))
     P.append(H.timeseries(
         ids, "Actions per hour", [H.lq(f"{act} | stats by (action) count() n", "A", "statsRange", "1h")],
-        12, y, 12, 10, stack=True, desc="User actions per hour, stacked by action."))
-    y += 10
+        12, y, 12, 12, stack=True, desc="All user actions per hour, stacked by action."))
+    y += 12
 
     P.append(_table(
         H, ids, "API routes",
