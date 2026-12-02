@@ -51,6 +51,12 @@ secretEnv:
     secretName: sentence-gym-secrets
     key: agent-api-token
     optional: true
+  # The coach uses Gemini (OpenAI-compatible endpoint) when this key is set;
+  # the same key the voice-budget app uses. Without it the app falls back to OpenRouter.
+  - name: GEMINI_API_KEY
+    secretName: sentence-gym-secrets
+    key: gemini-api-key
+    optional: true
 
 resources:
   requests:
