@@ -1,5 +1,6 @@
-# CopyStamp (npty/copystamp) on the K12 rail. Static Next.js export served by
-# non-root nginx on 8080. Image built by the app repo's Actions workflow (job
+# CopyStamp (npty/copystamp) on the K12 rail. One non-root Node process on 8080:
+# the static Next.js export plus a token-protected API (/api/signature stores the
+# owner's signature, /api/sign stamps a photo). Image built by the app repo's Actions workflow (job
 # `publish`) and pushed to GHCR (private package, pulled via ghcr-pull). The
 # same workflow commits the new git-sha tag below when K12_INFRA_TOKEN is set.
 # Immutable sha tags, so IfNotPresent is correct.
@@ -28,10 +29,26 @@ web-app:
 
   host: copystamp.npty.online
 
+  # Bearer token for the API, created by hand on K12 (never in git):
+  #   kubectl -n copystamp create secret generic copystamp-secrets --from-file=api-token=<file>
+  # The same value is in poke-hub-secrets (key copystamp-api-token) for the hub's
+  # copystamp.* tools.
+  secretEnv:
+    - name: COPYSTAMP_API_TOKEN
+      secretName: copystamp-secrets
+      key: api-token
+
+  # Stamping decodes a photo (up to 3000 px) and draws a 1240x1754 page in memory.
   resources:
     requests:
-      cpu: 10m
-      memory: 16Mi
+      cpu: 50m
+      memory: 128Mi
     limits:
-      cpu: 200m
-      memory: 64Mi
+      cpu: "1"
+      memory: 512Mi
+
+  # The saved signature lives at /data/signatures/owner.png.
+  persistence:
+    enabled: true
+    size: 1Gi
+    mountPath: /data
