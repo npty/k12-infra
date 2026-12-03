@@ -23,7 +23,7 @@ web-app:
     # push to main (keep it 4-space indented, on its own line). `latest` does
     # not exist in GHCR: do not apply the ArgoCD Application until the first
     # publish has bumped it.
-    tag: 10a9f125c0e500b3d5202da55407a6663a16d005
+    tag: c505fa08ec1ead225d93ea961fc00f0a6f80784f
     pullPolicy: IfNotPresent
 
   containerPort: 3000
