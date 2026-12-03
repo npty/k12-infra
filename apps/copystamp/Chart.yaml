@@ -1,0 +1,9 @@
+apiVersion: v2
+name: copystamp
+description: CopyStamp, static site that stamps a copy of an ID for one purpose (browser only)
+type: application
+version: 0.1.0
+dependencies:
+  - name: web-app
+    version: 0.1.0
+    repository: file://../../charts/web-app

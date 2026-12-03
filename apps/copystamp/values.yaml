@@ -1,0 +1,37 @@
+# CopyStamp (npty/copystamp) on the K12 rail. Static Next.js export served by
+# non-root nginx on 8080. Image built by the app repo's Actions workflow (job
+# `publish`) and pushed to GHCR (private package, pulled via ghcr-pull). The
+# same workflow commits the new git-sha tag below when K12_INFRA_TOKEN is set.
+# Immutable sha tags, so IfNotPresent is correct.
+#
+# Public hostname (copystamp.npty.online) is owned by Terraform (npty-org/infra,
+# environments/personal): DNS CNAME to the k12-managed tunnel, whose host-side
+# cloudflared forwards to this NodePort.
+web-app:
+  replicaCount: 1
+
+  image:
+    repository: ghcr.io/npty/copystamp
+    tag: cc0facb43256cd33d3e3aa1c01c67d7de8a06161
+    pullPolicy: IfNotPresent
+
+  containerPort: 8080
+
+  service:
+    port: 80
+    targetPort: 8080
+    # Host-side tunnel route target: http://localhost:30086
+    nodePort: 30086
+
+  imagePullSecrets:
+    - name: ghcr-pull
+
+  host: copystamp.npty.online
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: 200m
+      memory: 64Mi

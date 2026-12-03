@@ -143,6 +143,13 @@ config:
       conditions:
         - "[STATUS] == 200"
         - "[CERTIFICATE_EXPIRATION] > 720h"
+    - name: CopyStamp
+      group: k12-apps
+      url: "https://copystamp.npty.online/healthz"
+      interval: 60s
+      conditions:
+        - "[STATUS] == 200"
+        - "[CERTIFICATE_EXPIRATION] > 720h"
     - name: Whoop MCP Server
       group: k12-apps
       url: "https://whoop.npty.online/"
