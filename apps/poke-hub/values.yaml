@@ -157,6 +157,12 @@ web-app:
       secretName: poke-hub-secrets
       key: cfo-owner-token
       optional: true
+    # Bearer token for CopyStamp (copystamp.npty.online). Registers the
+    # copystamp.* tools; same value as copystamp-secrets/api-token.
+    - name: COPYSTAMP_API_TOKEN
+      secretName: poke-hub-secrets
+      key: copystamp-api-token
+      optional: true
     - name: PERSONAL_SERVER_API_KEY
       secretName: poke-hub-secrets
       key: personal-server-api-key
