@@ -122,7 +122,11 @@ spec:
     syncOptions: [CreateNamespace=true]
 ```
 
-Commit and push 2 and 3 together to `npty/k12-infra` main. ArgoCD creates the namespace `<app>` on first sync.
+Commit and push 2 and 3 together to `npty/k12-infra` main. Nothing watches `argocd/applications/` (no app-of-apps), so register the Application once on K12; ArgoCD then creates the namespace `<app>` on first sync:
+
+```bash
+sudo k3s kubectl apply -f argocd/applications/<app>.yaml
+```
 
 ### 4. Cluster: pull secret (private GHCR only)
 
