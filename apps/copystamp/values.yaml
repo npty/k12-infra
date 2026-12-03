@@ -13,7 +13,7 @@ web-app:
 
   image:
     repository: ghcr.io/npty/copystamp
-    tag: 1b524658ecb8f13777744bc2af2ad0ef953a6e59
+    tag: 1611855d1e05eed0c8c663ed922d08fd04d8884c
     pullPolicy: IfNotPresent
 
   containerPort: 8080
