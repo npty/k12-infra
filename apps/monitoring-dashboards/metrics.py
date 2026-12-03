@@ -8,6 +8,7 @@ Log contracts the dashboards depend on:
   friendly-actual-budget action:<operation>      status, durationMs; action:http-request method, path, httpStatus
   sentence-gym           event:user.action       action, outcome (ok|failed), duration_ms, detail, value
                          event:api.request       route, method, status, duration_ms               (already shipped)
+  copystamp              event:api.request       route, status, outcome, duration_ms; /api/sign: layout, signature, moved, ...
   vegapunk               event:query.completed   channel, outcome (ok|not_found|failed), duration_ms (needs app change)
   bird-eyes              source of truth: npty/bird-eyes api/_lib/log.ts. market is crypto|us|set|lse
                          event:quote             market, symbol, outcome (ok|failed), provider, price, change_pct, age_s
@@ -317,6 +318,66 @@ def vegapunk(H, ids, y):
     return P, y + 5
 
 
+# -- CopyStamp --------------------------------------------------------------------------------------------------
+
+def copystamp(H, ids, y):
+    """Agent API only: the browser app never calls the server.
+
+    Log contract (npty/copystamp server/app.ts): event:api.request route, method, status, outcome (ok|rejected|failed),
+    duration_ms; /api/sign adds layout (card|full), signature (bool), moved (bool), transparency_set (bool), fit, bytes.
+    """
+    q = '{kubernetes.pod_namespace="copystamp"} event:api.request'
+    sign = f'{q} route:"/api/sign"'
+    ok = f"{sign} outcome:ok"
+    lat = _lat_thr(H, 2000, 5000)
+    P = [_section(H, ids, y, "Stamps")]
+    y += 1
+    P.append(_hero(H, ids, "Copies stamped", f"{ok} | stats count() n", 0, y, 8, 7, H.steps((H.BLUE, None)),
+                   desc="PDFs made through the API in the selected range. Change the range for 7d or 30d totals.",
+                   text=HUGE, no_value="n/a"))
+    P.append(_hero(H, ids, "Typical stamp time", f"{ok} | stats quantile(0.5, duration_ms) p50", 8, y, 5, 7, lat,
+                   unit="ms", desc="Half of stamps finish faster than this.", no_value="n/a"))
+    P.append(_hero(H, ids, "Slow stamps (p95)", f"{ok} | stats quantile(0.95, duration_ms) p95", 13, y, 5, 7, lat,
+                   unit="ms", desc="95% of stamps finish faster than this.", no_value="n/a"))
+    P.append(_hero(H, ids, "Rejected or failed", f"{sign} | stats count() if (!outcome:ok) bad, count() total "
+                   f"| filter total:>0 | math bad*100/total as pct | fields pct", 18, y, 6, 7,
+                   H.steps((H.GREEN, None), (H.ORANGE, 10), (H.RED, 30)), unit="percent", decimals=0,
+                   desc="Share of sign calls that did not produce a PDF (no signature saved, unreadable photo, bad input).",
+                   no_value="n/a"))
+    y += 7
+
+    P.append(H.timeseries(
+        ids, "Stamps per hour", [H.lq(f"{sign} | stats by (outcome) count() n", "A", "statsRange", "1h")],
+        0, y, 12, 8, stack=True, desc="Sign calls per hour, stacked by outcome."))
+    P.append(H.timeseries(
+        ids, "Stamp time per hour",
+        [H.lq(f"{ok} | stats quantile(0.5, duration_ms) p50, quantile(0.95, duration_ms) p95", "A", "statsRange", "1h")],
+        12, y, 12, 8, unit="ms", desc="Median and p95 stamp time, hourly."))
+    y += 8
+
+    P.append(_table(
+        H, ids, "By layout",
+        f"{sign} | stats by (layout) count() stamps, count() if (!outcome:ok) failed, "
+        f"count() if (moved:true) moved, count() if (transparency_set:true) transparency, "
+        f"quantile(0.5, duration_ms) p50, quantile(0.95, duration_ms) p95 | sort by (stamps desc)",
+        0, y, 24, 5, ("layout", "Layout"),
+        [("stamps", "Stamps", "bar", None), ("failed", "Failed", "fail", None), ("moved", "Stamp moved", "n", None),
+         ("transparency", "Transparency set", "n", None), ("p50", "Median", "ms", lat), ("p95", "p95", "ms", lat)],
+        desc="Card vs full page, and how often callers move the stamp or change its transparency.",
+        no_value="Waiting for api.request events"))
+    y += 5
+
+    P.append(_table(
+        H, ids, "All API routes",
+        f"{q} | stats by (route, method) count() calls, count() if (!outcome:ok) failed, "
+        f"quantile(0.95, duration_ms) p95 | sort by (calls desc)",
+        0, y, 24, 5, ("route", "Route"),
+        [("calls", "Calls", "bar", None), ("failed", "Failed", "fail", None), ("p95", "p95", "ms", lat)],
+        desc="Every API route, including signature save/delete and auth failures (401 counts as rejected).",
+        no_value="Waiting for api.request events"))
+    return P, y + 5
+
+
 # -- Bird Eyes --------------------------------------------------------------------------------------------------
 
 BIRD_MARKETS = (("crypto", "Crypto"), ("us", "US"), ("set", "Thai (SET)"), ("lse", "London"))
@@ -490,4 +551,5 @@ BUILDERS = {
     "friendly-actual-budget": friendly_actual_budget,
     "sentence-gym": sentence_gym,
     "vegapunk": vegapunk,
+    "copystamp": copystamp,
 }

@@ -12,6 +12,11 @@
     "notes": "One namespace holds the web app (Bun server for the SPA and API), Redis (AOF on a PVC), serverless-redis-http (SRH) in front of Redis, and the `refresh-prices` CronJob (every 5 minutes), which logs the HTTP status and the start of the response. Gatus checks `/health`. Log, CPU and memory panels cover the whole namespace. The app logs one JSON line per event (`event`, `level`, `market`...); the market, provider and usage panels read those fields. Events cover this K12 server only, not the Vercel one."
   },
   {
+    "slug": "copystamp", "title": "CopyStamp", "kind": "k8s", "ns": "copystamp",
+    "gatus": "CopyStamp", "host": "copystamp.npty.online", "tagline": "visible-stamp copies; the browser app plus the agent API",
+    "notes": "The web page stamps in the browser and never calls the server, so these panels count the agent API only (Poke `copystamp.sign_nextcloud_file`). The server logs one `api.request` JSON line per call (route, status, outcome, duration_ms; for `/api/sign` also layout, signature, moved, transparency_set, fit, bytes) and never the purpose, recipient, images or token. Gatus checks `/healthz`."
+  },
+  {
     "slug": "euro-sapporo-itinerary", "title": "Euro Sapporo Itinerary", "kind": "k8s", "ns": "euro-sapporo-itinerary",
     "host": "sapporo-k12.npty.online", "tagline": "Sapporo itinerary web app (listens on :8080)",
     "notes": "No Gatus endpoint. Pods ready reads 0% until the app is deployed to K12; the log panels fill in once it writes logs."

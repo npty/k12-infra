@@ -753,6 +753,24 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "CopyStamp"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "CopyStamp dashboard",
+                    "url": "/d/app-copystamp",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Manga Reader"
             },
             "properties": [
