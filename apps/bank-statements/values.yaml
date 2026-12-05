@@ -1,0 +1,58 @@
+# bank-statements (npty/bank-statements): CronJob only, no Deployment, no hostname.
+# Every day it fetches ADCB + ENBD credit card statements from Gmail, unlocks the PDFs and files them in
+# Nextcloud THROUGH the in-cluster Poke Hub (nextcloud.* MCP tools), so the pod never touches the
+# Nextcloud data dir or occ. Re-running is safe: it skips anything already in the Nextcloud ledger.
+#
+# Secrets (set in the rail console, https://console.npty.online, namespace bank-statements,
+# secret bank-statements-secrets). All optional: a missing one makes the run fail fast with
+# "Missing settings: ..." instead of leaving the pod stuck.
+#   gmail-client-id  gmail-client-secret  gmail-refresh-token
+#   adcb-pdf-password  enbd-pdf-password  mcp-api-key (the Poke Hub key)
+# The image is private: the namespace needs the ghcr-pull secret (copy it from another namespace).
+web-app:
+  replicaCount: 0
+
+  image:
+    repository: ghcr.io/npty/bank-statements
+    # The app repo's publish job rewrites this line to the commit sha on every push to main
+    # (keep it 4-space indented, on its own line).
+    tag: bootstrap
+    pullPolicy: IfNotPresent
+
+  imagePullSecrets:
+    - name: ghcr-pull
+
+  host: ""
+
+  env:
+    - name: NODE_ENV
+      value: production
+    - name: TRANSPORT
+      value: hub
+    - name: HUB_MCP_URL
+      value: http://poke-hub.poke-hub.svc.cluster.local/mcp
+
+  secretEnv:
+    - { name: GMAIL_CLIENT_ID, secretName: bank-statements-secrets, key: gmail-client-id, optional: true }
+    - { name: GMAIL_CLIENT_SECRET, secretName: bank-statements-secrets, key: gmail-client-secret, optional: true }
+    - { name: GMAIL_REFRESH_TOKEN, secretName: bank-statements-secrets, key: gmail-refresh-token, optional: true }
+    - { name: ADCB_PDF_PASSWORD, secretName: bank-statements-secrets, key: adcb-pdf-password, optional: true }
+    - { name: ENBD_PDF_PASSWORD, secretName: bank-statements-secrets, key: enbd-pdf-password, optional: true }
+    - { name: MCP_API_KEY, secretName: bank-statements-secrets, key: mcp-api-key, optional: true }
+
+  cronJobs:
+    - name: daily
+      schedule: "15 8 * * *"
+      timeZone: Asia/Dubai
+      concurrencyPolicy: Forbid
+      backoffLimit: 0
+      activeDeadlineSeconds: 900
+      command: ["node", "/app/dist/cli.js", "run", "--daily"]
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi

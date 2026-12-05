@@ -1,0 +1,9 @@
+apiVersion: v2
+name: bank-statements
+description: bank-statements (npty/bank-statements) daily Gmail -> Nextcloud credit card statement filer; cron only
+type: application
+version: 0.1.0
+dependencies:
+  - name: web-app
+    version: 0.1.0
+    repository: file://../../charts/web-app

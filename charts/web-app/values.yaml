@@ -60,6 +60,10 @@ cronJobs: []
 #   command: ["node", "scripts/nightly.mjs"]
 #   # image: "other/image:tag"   # defaults to the app image
 #   # env: [{name: FOO, value: bar}]
+#   # Optional (unset = Kubernetes defaults, so existing jobs are unchanged):
+#   # concurrencyPolicy: Forbid       # never start a run while the last one is still going
+#   # backoffLimit: 0                 # do not retry a failed run (0 is honoured)
+#   # activeDeadlineSeconds: 900      # kill a run that hangs, so it fails and alerts
 
 persistence:
   enabled: false
