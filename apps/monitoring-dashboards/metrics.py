@@ -10,6 +10,15 @@ Log contracts the dashboards depend on:
                          event:api.request       route, method, status, duration_ms               (already shipped)
   copystamp              event:api.request       route, status, outcome, duration_ms; /api/sign: layout, signature, moved, ...
   vegapunk               event:query.completed   channel, outcome (ok|not_found|failed), duration_ms (needs app change)
+  bank-statements        source of truth: npty/bank-statements src/events.ts (one JSON line per event, on stderr)
+                         event:statement.processed  bank, card (ENBD 9982 | ADCB last 4 | unknown | n/a), month,
+                                                    outcome (uploaded|already_filed|exists|duplicate|not_pdf|conflict|
+                                                    would_upload|failed), downloaded, unlocked, uploaded, verified (bool),
+                                                    failed_step (download|unlock|upload|verify), bytes, pages, dry_run
+                         event:bank.checked         bank, month, status (ok|missing|error), uploaded, already_filed, dry_run
+                         event:run.completed        mode, dry_run, exit_code (0 ok|1 error|2 missing), duration_ms, uploaded,
+                                                    already_filed, errors, missing_current
+                         event:run.failed           stage (config|crash), message
   bird-eyes              source of truth: npty/bird-eyes api/_lib/log.ts. market is crypto|us|set|lse
                          event:quote             market, symbol, outcome (ok|failed), provider, price, change_pct, age_s
                          event:market.refresh    market, phase, tracked, attempted, refreshed, failed, stale, missing,
@@ -545,7 +554,123 @@ def bird_eyes(H, ids, y):
     return P, y + 7
 
 
+# -- Bank Statements --------------------------------------------------------------------------------------------
+
+def bank_statements(H, ids, y):
+    """Daily statement filer (CronJob). Live runs only (dry_run:false). Per-card tables skip card "n/a", which marks
+    attachments skipped as already filed before any download.
+
+    Log contract: see the module docstring (npty/bank-statements src/events.ts).
+    """
+    ns = '{kubernetes.pod_namespace="bank-statements"}'
+    live = f"{ns} dry_run:false"
+    st = f"{live} event:statement.processed"
+    runs = f"{live} event:run.completed"
+    carded = f'{st} -card:"n/a"'
+    waiting = "Waiting for the first statement event"
+    P = [_section(H, ids, y, "Daily runs")]
+    y += 1
+
+    result = H.stat(ids, "Run result", [H.lq(f"{runs} | stats max(exit_code) worst", qtype="stats")], 0, y, 6, 6,
+                    H.steps((H.GREEN, None), (H.RED, 1), (H.ORANGE, 2)), no_value="no runs",
+                    mappings=[{"type": "value", "options": {
+                        "0": {"text": "OK", "color": H.GREEN, "index": 0},
+                        "1": {"text": "FAILED", "color": H.RED, "index": 1},
+                        "2": {"text": "MISSING", "color": H.ORANGE, "index": 2}}}],
+                    desc="Worst result of the runs in the selected range: OK, FAILED (an error: password, Gmail, hub, "
+                         "upload), or MISSING (a statement is overdue). A run that crashed before logging shows in Errors "
+                         "and Since last success instead.", color_mode="value")
+    result["options"]["text"] = dict(BIG)
+    P.append(result)
+    P.append(_hero(H, ids, "Runs", f"{runs} | stats count() n", 6, y, 6, 6, H.steps((H.BLUE, None)),
+                   desc="Completed runs in the selected range (one per day, plus any manual run).", no_value="0"))
+    P.append(_hero(H, ids, "Run time (p95)", f"{runs} | stats quantile(0.95, duration_ms) p95", 12, y, 6, 6,
+                   _lat_thr(H, 60000, 180000), unit="ms", desc="95% of runs finish faster than this.", no_value="n/a"))
+    P.append(_hero(H, ids, "Waiting for statement", f"{runs} | stats max(missing_current) n", 18, y, 6, 6,
+                   H.steps((H.GREEN, None), (H.ORANGE, 1)),
+                   desc="Banks with no statement yet for the current month, at the latest run in the range. "
+                        "Normal early in the month; the run only fails after day 12.", no_value="n/a"))
+    y += 6
+
+    P.append(_counts(H, ids, "Runs per day by result",
+                     [H.lq(f"{runs} | stats by (exit_code) count() n", "A", "statsRange", "1d")],
+                     0, y, 12, 7, "exit_code", desc="Runs per day. exit_code 0 = ok, 1 = error, 2 = statement missing."))
+    P.append(H.timeseries(ids, "Run time per day",
+                          [H.lq(f"{runs} | stats quantile(0.5, duration_ms) p50, quantile(0.95, duration_ms) p95",
+                                "A", "statsRange", "1d")],
+                          12, y, 12, 7, unit="ms", desc="Median and p95 run time, daily."))
+    y += 7
+
+    P.append(_section(H, ids, y, "Statements by step and card"))
+    y += 1
+    steps4 = [("Downloaded", "downloaded:true", "From Gmail, a real PDF."),
+              ("Unlocked", "unlocked:true", "Password removed with qpdf."),
+              ("Uploaded", "uploaded:true", "Written to Nextcloud (never overwrites)."),
+              ("Verified", "verified:true", "Read back from Nextcloud, SHA-256 matches.")]
+    for i, (title, cond, desc) in enumerate(steps4):
+        P.append(_hero(H, ids, title, f"{carded} | stats count() if ({cond}) n", i * 6, y, 6, 5, H.steps((H.BLUE, None)),
+                       desc=f"{desc} Statements that reached this step in the selected range, all cards.", no_value="0"))
+    y += 5
+
+    P.append(_stats_table(
+        H, ids, "Steps by card",
+        f"{carded} | stats by (bank, card) count() looked, count() if (downloaded:true) downloaded, "
+        f"count() if (unlocked:true) unlocked, count() if (uploaded:true) uploaded, count() if (verified:true) verified, "
+        f"count() if (outcome:failed) failed | sort by (bank, card)",
+        0, y, 14, 8, [("bank", "Bank"), ("card", "Card")],
+        [("looked", "Seen", "bar", None), ("downloaded", "Downloaded", "n", None), ("unlocked", "Unlocked", "n", None),
+         ("uploaded", "Uploaded", "n", None), ("verified", "Verified", "n", None), ("failed", "Failed", "fail", None)],
+        desc="One row per card: ENBD 9982, each ADCB card by its last 4 digits, and ADCB `unknown` when the card number "
+             "could not be read (or the PDF failed before it was opened). Columns are the steps a statement got through; "
+             "a number lower than the column to its left is where statements were lost. Already-filed attachments are not "
+             "counted here (they are not downloaded again).", no_value=waiting))
+    P.append(_stats_table(
+        H, ids, "Where it failed",
+        f"{st} outcome:failed | stats by (bank, card, failed_step) count() n | sort by (n desc)",
+        14, y, 10, 8, [("bank", "Bank"), ("card", "Card"), ("failed_step", "Step")],
+        [("n", "Failures", "fail", None)],
+        desc="Failed statements by the step they failed at: download (Gmail), unlock (wrong password or bad PDF), "
+             "upload (hub / Nextcloud), verify (checksum mismatch). Empty is good.", no_value="No failures"))
+    y += 8
+
+    P.append(H.timeseries(
+        ids, "Steps per day",
+        [H.lq(f"{carded} | stats count() if (downloaded:true) downloaded, count() if (unlocked:true) unlocked, "
+              f"count() if (uploaded:true) uploaded, count() if (verified:true) verified", "A", "statsRange", "1d")],
+        0, y, 12, 7, stack=False, desc="How many statements reached each step per day, all cards."))
+    P.append(_counts(H, ids, "Uploaded per card",
+                     [H.lq(f"{st} uploaded:true | stats by (card) count() n", "A", "statsRange", "1d")],
+                     12, y, 12, 7, "card", desc="Statements filed per day, one colour per card."))
+    y += 7
+
+    P.append(_section(H, ids, y, "Banks and month"))
+    y += 1
+    P.append(_hero(H, ids, "ADCB card not read", f'{st} bank:ADCB card:unknown outcome:uploaded | stats count() n',
+                   0, y, 6, 5, H.steps((H.GREEN, None), (H.ORANGE, 1)),
+                   desc="ADCB statements filed with the numbered fallback name because the card number was not found in "
+                        "the PDF. 0 is good; otherwise run `statements inspect` and tune findCardLast4."))
+    P.append(_stats_table(
+        H, ids, "By bank and month",
+        f"{live} event:bank.checked | stats by (bank, month) count() checks, sum(uploaded) uploaded, "
+        f"sum(already_filed) already_filed, count() if (status:missing) missing, count() if (status:error) errors "
+        f"| sort by (month desc, bank)",
+        6, y, 18, 5, [("bank", "Bank"), ("month", "Month")],
+        [("checks", "Checks", "n", None), ("uploaded", "Filed", "n", None), ("already_filed", "Already filed", "n", None),
+         ("missing", "Missing", "n", None), ("errors", "Errors", "fail", None)],
+        desc="Per bank and month, counted over every run in the range (each daily run re-checks the previous and the "
+             "current month, so Checks is runs, not statements). Missing is normal until the statement arrives.",
+        no_value="Waiting for the first run"))
+    y += 5
+
+    recent = H.logs(ids, "Statements in the last 14 days", [H.lq(f"{st} | sort by (_time desc)")], 0, y, 24, 8,
+                    desc="Every statement the job looked at, newest first, whatever the dashboard time range.")
+    recent["timeFrom"] = "14d"
+    P.append(recent)
+    return P, y + 8
+
+
 BUILDERS = {
+    "bank-statements": bank_statements,
     "bird-eyes": bird_eyes,
     "poke-hub": poke_hub,
     "friendly-actual-budget": friendly_actual_budget,

@@ -150,7 +150,20 @@ def app_dashboard(a):
     warn_stat = lambda w, x: stat(ids, "Warnings", [lq(f"{sel} | {warn} | stats count()", qtype="stats")], x, y, w, 4,
                                    steps((GREEN, None), (YELLOW, 1), (ORANGE, 25)),
                                    desc=f"LogsQL: {sel} | {warn} | stats count(). Over the selected time range.")
-    if k8s:
+    if k8s and a.get("cron"):
+        # CronJob-only app: no pod stays up, so "Pods ready" would read 0%. Show the schedule's health instead.
+        cj = f'namespace="{ns}",cronjob="{a["cron"]}"'
+        max_age = int(a.get("cron_max_age_h", 26)) * 3600
+        panels.append(stat(ids, "Since last success", [pq(f"time() - max(kube_cronjob_status_last_successful_time{{{cj}}})", instant=True)],
+                           0, y, 6, 4, steps((GREEN, None), (ORANGE, max_age), (RED, 2 * max_age)), unit="s", no_value="never",
+                           desc=f"Time since CronJob {a['cron']} last finished successfully. Orange after {max_age // 3600} h, "
+                                "red after twice that: the daily run missed at least one day."))
+        panels.append(stat(ids, "Next run", [pq(f"max(kube_cronjob_next_schedule_time{{{cj}}}) * 1000", instant=True)],
+                           6, y, 6, 4, steps((BLUE, None)), unit="dateTimeFromNow", no_value="n/a",
+                           desc=f"When CronJob {a['cron']} fires next (local time of your browser)."))
+        panels.append(err_stat(6, 12))
+        panels.append(warn_stat(6, 18))
+    elif k8s:
         tiles = []
         if gatus:
             tiles.append(stat(ids, "Status", [pq(f'max(gatus_results_endpoint_success{{name="{gatus}"}})', instant=True)],
