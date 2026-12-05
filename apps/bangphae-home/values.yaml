@@ -1,0 +1,36 @@
+# Bang Phae home walkthrough (npty-org/bangphae-home) on the K12 rail. Static
+# nginx site. Image built by the app repo's Actions workflow (job `publish`)
+# and pushed to GHCR (private package, pulled via ghcr-pull). The same workflow
+# rewrites the `tag` line below to the commit sha when K12_INFRA_TOKEN is set.
+#
+# Public hostname (bangphae.npty.online) is owned by Terraform (npty-org/infra,
+# environments/personal): DNS CNAME to the k12-managed tunnel, whose host-side
+# cloudflared forwards to the NodePort below.
+web-app:
+  replicaCount: 1
+
+  image:
+    repository: ghcr.io/npty-org/bangphae-home
+    tag: 61654c070e7e5349bcc2600d876833453488e81a
+    pullPolicy: IfNotPresent
+
+  containerPort: 8080
+
+  service:
+    port: 80
+    targetPort: 8080
+    # Host-side tunnel route target: http://localhost:30087
+    nodePort: 30087
+
+  imagePullSecrets:
+    - name: ghcr-pull
+
+  host: bangphae.npty.online
+
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
