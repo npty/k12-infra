@@ -28,7 +28,7 @@ spec:
           labels:
             app.kubernetes.io/name: {{ $.Release.Name }}-{{ .name }}
         spec:
-          restartPolicy: OnFailure
+          restartPolicy: {{ default "OnFailure" .restartPolicy }}
           {{- if $.Values.serviceAccountName }}
           serviceAccountName: {{ $.Values.serviceAccountName }}
           {{- end }}

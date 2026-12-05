@@ -46,6 +46,7 @@ web-app:
       timeZone: Asia/Dubai
       concurrencyPolicy: Forbid
       backoffLimit: 0
+      restartPolicy: Never   # a failed run keeps its pod, so the logs stay readable
       activeDeadlineSeconds: 900
       command: ["node", "/app/dist/cli.js", "run", "--daily"]
 

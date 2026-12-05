@@ -63,6 +63,7 @@ cronJobs: []
 #   # Optional (unset = Kubernetes defaults, so existing jobs are unchanged):
 #   # concurrencyPolicy: Forbid       # never start a run while the last one is still going
 #   # backoffLimit: 0                 # do not retry a failed run (0 is honoured)
+#   # restartPolicy: Never            # keep the failed pod (and its logs); OnFailure deletes it with backoffLimit 0
 #   # activeDeadlineSeconds: 900      # kill a run that hangs, so it fails and alerts
 
 persistence:
