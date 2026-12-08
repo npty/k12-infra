@@ -76,6 +76,13 @@ config:
       conditions:
         - "[STATUS] == 200"
         - "[CERTIFICATE_EXPIRATION] > 720h"
+    - name: Bank Statements
+      group: k12-apps
+      url: "https://statements.npty.online/healthz"
+      interval: 60s
+      conditions:
+        - "[STATUS] == 200"
+        - "[CERTIFICATE_EXPIRATION] > 720h"
     - name: Sentence Gym
       group: k12-apps
       url: "https://gym.npty.online/"
