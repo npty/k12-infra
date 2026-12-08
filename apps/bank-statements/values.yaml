@@ -29,7 +29,7 @@ web-app:
     repository: ghcr.io/npty/bank-statements
     # The app repo's publish job rewrites this line to the commit sha on every push to main
     # (keep it 4-space indented, on its own line).
-    tag: ce26d54ff5393668117c1ab485bc4f534ed04f58
+    tag: 20adc8ae535ee9397d27b68a9a27ef3589ffda04
     pullPolicy: IfNotPresent
 
   imagePullSecrets:
