@@ -21,6 +21,12 @@ imagePullSecrets: []
 
 # ServiceAccount for the pod. Leave empty for the namespace default.
 serviceAccountName: 
+# Optional: ServiceAccount for the Deployment pod only (cron job pods keep serviceAccountName).
+deploymentServiceAccountName:
+
+# Optional: override the image ENTRYPOINT / CMD of the Deployment container (cron jobs set their own).
+# command: ["node", "server.js"]
+# args: ["serve"]
 # - name: ghcr-pull
 
 # Public hostname, routed via the in-cluster cloudflared tunnel.

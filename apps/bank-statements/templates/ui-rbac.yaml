@@ -1,0 +1,30 @@
+# Lets the "Run now" page (Deployment bank-statements, `statements serve`) start a Job from the
+# daily CronJob and read job status. Nothing else: no pods, no secrets, no other namespaces.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bank-statements-ui
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: bank-statements-ui
+rules:
+  - apiGroups: ["batch"]
+    resources: ["cronjobs"]
+    verbs: ["get"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bank-statements-ui
+subjects:
+  - kind: ServiceAccount
+    name: bank-statements-ui
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: bank-statements-ui

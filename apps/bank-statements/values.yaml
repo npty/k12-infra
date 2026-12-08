@@ -1,4 +1,4 @@
-# bank-statements (npty/bank-statements): CronJob only, no Deployment, no hostname.
+# bank-statements (npty/bank-statements): the daily CronJob plus a tiny "Run now" page (`statements serve`).
 # Every day it fetches ADCB + ENBD credit card statements from Gmail, unlocks the PDFs and files them in
 # Nextcloud THROUGH the in-cluster Poke Hub (nextcloud.* MCP tools), so the pod never touches the
 # Nextcloud data dir or occ. Re-running is safe: it skips anything already in the Nextcloud ledger.
@@ -8,10 +8,22 @@
 # "Missing settings: ..." instead of leaving the pod stuck.
 #   GMAIL_CLIENT_ID  GMAIL_CLIENT_SECRET  GMAIL_REFRESH_TOKEN
 #   ADCB_PDF_PASSWORD  ENBD_PDF_PASSWORD  MCP_API_KEY (the Poke Hub key)
+#   UI_PASSWORD_SHA256 (sha256 hex of the page password: printf '%s' 'the password' | shasum -a 256;
+#                       the page refuses to start without it)
 # (keys are named exactly like the env vars)
 # The image is private: the namespace needs the ghcr-pull secret (copy it from another namespace).
 web-app:
-  replicaCount: 0
+  # The "Run now" page. It starts a Job from the CronJob via the in-cluster API (Role in
+  # templates/ui-rbac.yaml: only jobs/cronjobs in this namespace). Public host: add the tunnel route
+  # and CNAME for statements.npty.online (npty-org/infra, nodePort 30088), see docs/onboarding-a-new-app.md step 5.
+  replicaCount: 1
+  containerPort: 8080
+  service:
+    port: 80
+    targetPort: 8080
+    nodePort: 30088
+  deploymentServiceAccountName: bank-statements-ui
+  args: ["serve"]
 
   image:
     repository: ghcr.io/npty/bank-statements
@@ -23,7 +35,7 @@ web-app:
   imagePullSecrets:
     - name: ghcr-pull
 
-  host: ""
+  host: statements.npty.online
 
   env:
     - name: NODE_ENV
@@ -40,6 +52,7 @@ web-app:
     - { name: ADCB_PDF_PASSWORD, secretName: bank-statements-secrets, key: ADCB_PDF_PASSWORD, optional: true }
     - { name: ENBD_PDF_PASSWORD, secretName: bank-statements-secrets, key: ENBD_PDF_PASSWORD, optional: true }
     - { name: MCP_API_KEY, secretName: bank-statements-secrets, key: MCP_API_KEY, optional: true }
+    - { name: UI_PASSWORD_SHA256, secretName: bank-statements-secrets, key: UI_PASSWORD_SHA256, optional: true }
 
   cronJobs:
     - name: daily
