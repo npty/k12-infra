@@ -83,6 +83,13 @@ config:
       conditions:
         - "[STATUS] == 200"
         - "[CERTIFICATE_EXPIRATION] > 720h"
+    - name: TikTok Summarizer
+      group: k12-apps
+      url: "https://tiktok.npty.online/api/health"
+      interval: 60s
+      conditions:
+        - "[STATUS] == 200"
+        - "[CERTIFICATE_EXPIRATION] > 720h"
     - name: Sentence Gym
       group: k12-apps
       url: "https://gym.npty.online/"
