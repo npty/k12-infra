@@ -1,6 +1,7 @@
 # TikTok Summarizer (npty-org/tiktok-summarizer) on the K12 rail. One non-root
-# Python (FastAPI) process on 8000: a small web page plus a bearer-token API
+# Bun/TypeScript process on 8000: a small web page plus an open API
 # (/api/summarize fetches TikTok details + transcript, Gemini summarizes).
+# No auth: GEMINI_DAILY_LIMIT caps fresh Gemini calls per UTC day.
 # Image built by the app repo's Actions workflow (job `publish`) and pushed to
 # GHCR (private package, pulled via ghcr-pull). The same workflow commits the new
 # git-sha tag below when K12_INFRA_TOKEN is set. Immutable sha tags, so
@@ -35,18 +36,14 @@ web-app:
       value: "8000"
     - name: GEMINI_MODEL
       value: gemini-3.8-flash
+    - name: GEMINI_DAILY_LIMIT
+      value: "300"
 
   # Created by hand on K12 (never in git):
   #   kubectl -n tiktok-summarizer create secret generic tiktok-summarizer-secrets \
-  #     --from-literal=app-token="$(openssl rand -hex 24)" \
   #     --from-literal=gemini-api-key=<Google AI Studio key>
-  # Without app-token the API answers 503; without the Gemini key it returns
-  # details without summaries.
+  # Without the key the API still returns details, without summaries.
   secretEnv:
-    - name: APP_TOKEN
-      secretName: tiktok-summarizer-secrets
-      key: app-token
-      optional: true
     - name: GEMINI_API_KEY
       secretName: tiktok-summarizer-secrets
       key: gemini-api-key
