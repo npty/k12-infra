@@ -1,0 +1,61 @@
+# TikTok Summarizer (npty-org/tiktok-summarizer) on the K12 rail. One non-root
+# Python (FastAPI) process on 8000: a small web page plus a bearer-token API
+# (/api/summarize fetches TikTok details + transcript, Gemini summarizes).
+# Image built by the app repo's Actions workflow (job `publish`) and pushed to
+# GHCR (private package, pulled via ghcr-pull). The same workflow commits the new
+# git-sha tag below when K12_INFRA_TOKEN is set. Immutable sha tags, so
+# IfNotPresent is correct.
+#
+# Public hostname (tiktok.npty.online) is owned by Terraform (npty-org/infra,
+# environments/personal): DNS CNAME to the k12-managed tunnel, whose host-side
+# cloudflared forwards to this NodePort.
+web-app:
+  replicaCount: 1
+
+  image:
+    repository: ghcr.io/npty-org/tiktok-summarizer
+    tag: bootstrap
+    pullPolicy: IfNotPresent
+
+  containerPort: 8000
+
+  service:
+    port: 80
+    targetPort: 8000
+    # Host-side tunnel route target: http://localhost:30089
+    nodePort: 30089
+
+  imagePullSecrets:
+    - name: ghcr-pull
+
+  host: tiktok.npty.online
+
+  env:
+    - name: PORT
+      value: "8000"
+    - name: GEMINI_MODEL
+      value: gemini-3.8-flash
+
+  # Created by hand on K12 (never in git):
+  #   kubectl -n tiktok-summarizer create secret generic tiktok-summarizer-secrets \
+  #     --from-literal=app-token="$(openssl rand -hex 24)" \
+  #     --from-literal=gemini-api-key=<Google AI Studio key>
+  # Without app-token the API answers 503; without the Gemini key it returns
+  # details without summaries.
+  secretEnv:
+    - name: APP_TOKEN
+      secretName: tiktok-summarizer-secrets
+      key: app-token
+      optional: true
+    - name: GEMINI_API_KEY
+      secretName: tiktok-summarizer-secrets
+      key: gemini-api-key
+      optional: true
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 256Mi

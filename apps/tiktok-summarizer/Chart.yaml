@@ -1,0 +1,9 @@
+apiVersion: v2
+name: tiktok-summarizer
+description: TikTok Summarizer, fetches TikTok video details and transcripts and summarizes them with Gemini
+type: application
+version: 0.1.0
+dependencies:
+  - name: web-app
+    version: 0.1.0
+    repository: file://../../charts/web-app
