@@ -15,7 +15,7 @@ web-app:
 
   image:
     repository: ghcr.io/npty-org/tiktok-summarizer
-    tag: 10e75f86bd274775c272de455d5e9ffd26a0925f
+    tag: 315c87b79e276ee99e40bfed445ddcd0bbd69896
     pullPolicy: IfNotPresent
 
   containerPort: 8000
