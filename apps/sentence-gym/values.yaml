@@ -3,7 +3,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/npty/sentence-gym-v0
-  tag: fb0a87de633c6192fc3ee3c366aad11d83cbcc4f
+  tag: 6220fe8434912133dcd211f55e65658bd5111143
   # Always: the tag is floating `latest`, so IfNotPresent would keep
   # running the cached October image forever and never pick up new builds.
   pullPolicy: Always
