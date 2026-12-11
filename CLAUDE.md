@@ -12,5 +12,6 @@ GitOps repo for the K12 k3s cluster. ArgoCD watches `main`; push here = deploy. 
   - New apps: never commit `tag: latest`, not even for the first deploy. Use an existing sha.
   - Enforced: `charts/web-app` and `charts/vegapunk` have no default tag and fail to render on an empty tag or `latest`. Third-party images (e.g. bird-eyes `srh`, `cloudflared`) are pinned to a version too.
   - History: manga-reader, article-archive, rail-console and sentence-gym were migrated off `latest` on 2026-12-11; the undeployed `euro-sapporo-itinerary` stub (no image, no CI) was removed.
-  - Still on `latest`, outside this repo: the shared `data` Postgres and Redis (Bitnami images have no versioned tags, so they need a digest pin; see the 2026-12-11 plan in conversation history).
+  - The shared `data` Postgres and Redis are hand-installed Helm releases (`helm -n data`, charts bitnamicharts/postgresql 18.12.4 and redis 28.3.1, no user values). Docker Hub `bitnami/*` has no versioned tags, so they are pinned by digest via `image.digest` (2026-12-11: postgres 18.6 `sha256:9ce7bd55…`, redis 8.10.2 `sha256:33dbb7a4…`). Bump with `helm upgrade --reuse-values --set image.digest=<new>` after a backup. Backups from the pin: `~/backups/data-ns-20261211/` on K12 and the Mac.
+  - Cluster audit (expect no output): list pod images ending in `:latest` or with no tag.
   - Do not fix a stale pod with `kubectl rollout restart`. Fix the CI bump instead.
