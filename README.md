@@ -12,5 +12,6 @@ Layout:
 - `argocd/applications/` — one ArgoCD Application manifest per app, pointing at
   `apps/<name>` with the `web-app` chart.
 
-Flow: app repo pushes image to GHCR → ArgoCD Image Updater notices the new tag
-→ ArgoCD syncs the chart → new pods roll out. Roll back by reverting the tag.
+Flow: app repo CI pushes `ghcr.io/<org>/<repo>:<git sha>` and commits that sha
+into `apps/<name>/values.yaml` here → ArgoCD syncs the chart → new pods roll out.
+Never use `tag: latest` (the charts reject it). Roll back by reverting the tag.

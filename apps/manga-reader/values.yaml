@@ -20,9 +20,9 @@ web-app:
   image:
     repository: ghcr.io/npty/manga-reader-prototype
     tag: 91a259f42dbfdc9342f0af4443c6d8f5cc31109c
-    # Always: the tag never changes, so IfNotPresent would keep serving the
-    # first image cached on the node and a new build would never roll out.
-    pullPolicy: Always
+    # Immutable git-sha tag, bumped by the app repo's CI on every push to main.
+    # Never use `latest` (see CLAUDE.md).
+    pullPolicy: IfNotPresent
 
   containerPort: 3000
 

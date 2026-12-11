@@ -90,8 +90,8 @@ spec:
     spec:
       containers:
         - name: srh
-          # Pin by digest-free tag; bump deliberately.
-          image: hiett/serverless-redis-http:latest
+          # Pinned version (same image as the former `latest`); bump deliberately.
+          image: hiett/serverless-redis-http:0.0.10
           ports:
             - containerPort: 80
           env:

@@ -38,7 +38,7 @@ spec:
           {{- end }}
           containers:
             - name: job
-              image: "{{ default $.Values.image.repository .image }}:{{ $.Values.image.tag }}"
+              image: "{{ default $.Values.image.repository .image }}:{{ include "web-app.imageTag" $ }}"
               imagePullPolicy: {{ $.Values.image.pullPolicy }}
               {{- if .command }}
               command: {{ toJson .command }}

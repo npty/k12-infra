@@ -2,7 +2,8 @@
 # One image runs both workloads: `web` (default CMD) and `indexer` (bun worker/index.ts).
 image:
   repository: ghcr.io/npty/vegapunk
-  tag: latest
+  # Required, set per app: an immutable git sha. `latest` is rejected.
+  tag: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []

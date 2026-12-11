@@ -3,8 +3,10 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/npty/rail-console
+  # Immutable git-sha tag, bumped by the app repo's CI on every push to main.
+  # Never use `latest` (see CLAUDE.md).
   tag: 59706abbbcb06a0a13f2527c84803b0e93e83702
-  pullPolicy: Always
+  pullPolicy: IfNotPresent
 
 containerPort: 8080
 

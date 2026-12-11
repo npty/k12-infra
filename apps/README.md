@@ -21,6 +21,6 @@
 #     replicaCount: 1
 #     image:
 #       repository: ghcr.io/npty/word-explorer
-#       tag: latest
+#       tag: <git sha>   # never `latest`
 #     containerPort: 3000
 #     host: word-explorer-k12.npty.online

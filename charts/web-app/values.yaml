@@ -3,7 +3,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/npty/app
-  tag: latest
+  # Required, set per app: an immutable git sha. `latest` is rejected.
+  tag: ""
   pullPolicy: IfNotPresent
 
 # Container port the app listens on

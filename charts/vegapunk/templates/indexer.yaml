@@ -38,7 +38,7 @@ spec:
         {{- end }}
       containers:
         - name: indexer
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}:{{ include "vegapunk.imageTag" . }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["bun", "worker/index.ts"]
           env:

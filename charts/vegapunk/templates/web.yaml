@@ -33,7 +33,7 @@ spec:
       {{- include "vegapunk.podSecurity" . | nindent 6 }}
       containers:
         - name: web
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}:{{ include "vegapunk.imageTag" . }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.web.containerPort }}
