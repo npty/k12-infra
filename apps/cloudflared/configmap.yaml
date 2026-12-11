@@ -1,0 +1,39 @@
+# Ingress for the in-cluster tunnel. Add a hostname here (and its DNS CNAME in
+# npty-org/infra) to expose a new Service. Editing this file does not restart the
+# pod by itself: roll the Deployment after a change (bump a pod annotation or
+# `kubectl -n cloudflared rollout restart deploy/cloudflared`).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudflared-config
+  namespace: cloudflared
+data:
+  config.yaml: |
+    tunnel: 89e1de75-368e-4703-a7cb-f3322eece9cb
+    credentials-file: /etc/cloudflared/creds/credentials.json
+    ingress:
+    - hostname: argocd.npty.online
+      service: https://argocd-server.argocd.svc.cluster.local:443
+      originRequest:
+        noTLSVerify: true
+    - hostname: gym.npty.online
+      service: http://sentence-gym.sentence-gym.svc.cluster.local
+    - hostname: console.npty.online
+      service: http://rail-console.rail-console.svc.cluster.local
+    - hostname: articles.npty.online
+      service: http://article-archive.article-archive.svc.cluster.local
+    - hostname: whoop.npty.online
+      service: http://whoop-mcp-server.whoop-mcp-server.svc.cluster.local
+    - hostname: manga.npty.online
+      service: http://manga-reader.manga-reader.svc.cluster.local
+    - hostname: queue.npty.online
+      service: http://wallet-queue.wallet-queue.svc.cluster.local
+    - hostname: grafana.npty.online
+      service: http://victoria-metrics-grafana.monitoring.svc.cluster.local
+    - hostname: gatus.npty.online
+      service: http://gatus.gatus.svc.cluster.local
+    - hostname: otlp.npty.online
+      service: http://otlp-proxy.monitoring.svc.cluster.local
+    - hostname: poke2.npty.online
+      service: http://poke-hub.poke-hub.svc.cluster.local
+    - service: http_status:404
