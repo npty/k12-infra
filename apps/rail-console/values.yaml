@@ -3,7 +3,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/npty/rail-console
-  tag: latest
+  tag: 59706abbbcb06a0a13f2527c84803b0e93e83702
   pullPolicy: Always
 
 containerPort: 8080
