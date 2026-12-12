@@ -19,7 +19,7 @@ web-app:
 
   image:
     repository: ghcr.io/npty/manga-reader-prototype
-    tag: 1649673c4f3307430067b2a24b47a8342ef83e2d
+    tag: ca0c2890200b13361ee6d82726d9a2eb1ca9f02c
     # Immutable git-sha tag, bumped by the app repo's CI on every push to main.
     # Never use `latest` (see CLAUDE.md).
     pullPolicy: IfNotPresent
