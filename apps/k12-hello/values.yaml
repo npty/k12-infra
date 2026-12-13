@@ -9,8 +9,6 @@ web-app:
   service:
     port: 80
     targetPort: 80
-  imagePullSecrets:
-    - name: ghcr-pull
   host: ""
   resources:
     requests: { cpu: 10m, memory: 16Mi }
