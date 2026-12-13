@@ -1,0 +1,16 @@
+# One rule for every app the ApplicationSet generates: each carries its own
+# image settings as annotations (see argocd/appsets/apps.yaml).
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: apps
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  applicationRefs:
+    - namePattern: "*"
+      labelSelectors:
+        matchLabels:
+          image-updater: auto
+      useAnnotations: true

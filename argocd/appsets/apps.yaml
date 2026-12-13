@@ -1,0 +1,48 @@
+# Every apps/<name>/ holding an auto.yaml becomes an Application <name> in
+# namespace <name>, with no manual `kubectl apply`. auto.yaml: `image: ghcr.io/<owner>/<repo>`.
+# Apps with a hand-written argocd/applications/<name>.yaml must not have one.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: apps
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/npty/k12-infra.git
+        revision: HEAD
+        files:
+          - path: apps/*/auto.yaml
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  template:
+    metadata:
+      name: "{{.path.basename}}"
+      labels:
+        image-updater: auto
+      annotations:
+        argocd-image-updater.argoproj.io/image-list: "app={{.image}}"
+        argocd-image-updater.argoproj.io/app.update-strategy: newest-build
+        argocd-image-updater.argoproj.io/app.allow-tags: "regexp:^[0-9a-f]{40}$"
+        argocd-image-updater.argoproj.io/app.helm.image-name: web-app.image.repository
+        argocd-image-updater.argoproj.io/app.helm.image-tag: web-app.image.tag
+        argocd-image-updater.argoproj.io/app.pull-secret: pullsecret:argocd/ghcr-pull
+        # A new app renders nothing until the first tag is written.
+        argocd-image-updater.argoproj.io/app.force-update: "true"
+        argocd-image-updater.argoproj.io/write-back-method: git:secret:argocd/image-updater-git
+        argocd-image-updater.argoproj.io/git-repository: git@github.com:npty/k12-infra.git
+        argocd-image-updater.argoproj.io/git-branch: main
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/npty/k12-infra.git
+        targetRevision: main
+        path: "{{.path.path}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.path.basename}}"
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions: [CreateNamespace=true]
