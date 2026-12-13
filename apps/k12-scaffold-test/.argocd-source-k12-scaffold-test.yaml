@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/k12-scaffold-test
+    forcestring: true
+  - name: web-app.image.tag
+    value: 4b7690565a41ce0f9338f7ca295e883b63e2a001
+    forcestring: true
