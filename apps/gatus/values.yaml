@@ -61,6 +61,13 @@ config:
         success-threshold: 2
         send-on-resolved: true
   endpoints:
+    - name: k12-scaffold-test
+      group: k12-apps
+      url: "https://k12-scaffold-test.npty.online/health"
+      interval: 60s
+      conditions:
+        - "[STATUS] == 200"
+        - "[CERTIFICATE_EXPIRATION] > 720h"
     # --- Public user-facing surface (through the Cloudflare tunnel) ---
     - name: Grafana
       group: monitoring
