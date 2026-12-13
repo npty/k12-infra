@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/k12-hello
+    forcestring: true
+  - name: web-app.image.tag
+    value: 595096b908143768c87f203144c65590752360e6
+    forcestring: true
