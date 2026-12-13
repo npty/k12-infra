@@ -23,7 +23,7 @@ web-app:
     # push to main (keep it 4-space indented, on its own line). Never use
     # `latest` (see CLAUDE.md): do not apply the ArgoCD Application until the
     # first publish has bumped it.
-    tag: 4c23ad417476933f2dade6b15dc32e08864f37c9
+    tag: fbf667e8bb0798c805127a9e755d8f0475528877
     pullPolicy: IfNotPresent
 
   containerPort: 3000
