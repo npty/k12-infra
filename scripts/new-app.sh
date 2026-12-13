@@ -21,27 +21,30 @@ EOF
 }
 die() { echo "error: $*" >&2; exit 1; }
 say() { echo "==> $*"; }
+# cap SECONDS CMD...: a laptop that sleeps leaves dead connections that hang forever.
+cap() {
+  perl -e '
+    my $secs = shift;
+    my $pid = fork // die "fork: $!\n";
+    if (!$pid) { setpgrp; exec @ARGV; exit 127 }
+    $SIG{ALRM} = sub { kill "TERM", -$pid; exit 124 };
+    alarm $secs;
+    waitpid $pid, 0;
+    exit($? & 127 ? 128 + ($? & 127) : $? >> 8);
+  ' "$@"
+}
 # GitHub over HTTPS with the gh login, even where the remote is SSH.
 g() {
-  git -c credential.helper= -c credential.helper='!gh auth git-credential' \
+  cap 120 git -c credential.helper= -c credential.helper='!gh auth git-credential' \
     -c url.https://github.com/.insteadOf=git@github.com: \
     -c url.https://github.com/.insteadOf=ssh://git@github.com/ "$@"
 }
 # ssh may wait on a 1Password approval nobody will give: cap it, and let callers go on without.
-k12() {
-  perl -e '
-    my $secs = shift;
-    my $pid = fork // die "fork: $!\n";
-    if (!$pid) { exec @ARGV; exit 127 }
-    $SIG{ALRM} = sub { kill "TERM", $pid; exit 124 };
-    alarm $secs;
-    waitpid $pid, 0;
-    exit($? & 127 ? 128 + ($? & 127) : $? >> 8);
-  ' "${K12_TIMEOUT:-25}" ssh -n -o ConnectTimeout=10 k12 "$@"
-}
+k12() { cap "${K12_TIMEOUT:-25}" ssh -n -o ConnectTimeout=10 k12 "$@"; }
 
 name=$(basename "$PWD" | tr 'A-Z_ ' 'a-z--')
 port=3000 health=/ public=0 disk=0 owner=npty dry=0
+args=("$@")
 while [ $# -gt 0 ]; do
   case $1 in
     --name) name=$2; shift 2 ;;
@@ -55,6 +58,10 @@ while [ $# -gt 0 ]; do
     *) usage >&2; die "unknown option: $1" ;;
   esac
 done
+
+if [ -z "${NEW_APP_AWAKE:-}" ] && command -v caffeinate >/dev/null; then
+  NEW_APP_AWAKE=1 exec caffeinate -i "$0" "${args[@]+"${args[@]}"}"
+fi
 
 [[ $name =~ ^[a-z0-9]([a-z0-9-]{0,50}[a-z0-9])?$ ]] || die "bad app name '$name' (use --name)"
 [[ $port =~ ^[0-9]+$ ]] || die "bad port: $port"
@@ -176,13 +183,19 @@ if [ $dry = 0 ]; then
   say "waiting for CI on ${sha:0:7}"
   run=
   for i in $(seq 1 30); do
-    run=$(gh run list -R "$repo" -w "$WORKFLOW" -c "$sha" -L 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)
+    run=$(cap 30 gh run list -R "$repo" -w "$WORKFLOW" -c "$sha" -L 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)
     [ -n "$run" ] && break
     [ "$i" != 10 ] || gh workflow run "$WORKFLOW" -R "$repo" >/dev/null 2>&1 || true
     sleep 5
   done
   [ -n "$run" ] || die "no CI run appeared for $sha"
-  gh run watch "$run" -R "$repo" --exit-status >/dev/null || die "CI failed: gh run view $run -R $repo --log-failed"
+  result=
+  for _ in $(seq 1 180); do
+    result=$(cap 30 gh run view "$run" -R "$repo" --json status,conclusion --jq 'select(.status == "completed") | .conclusion' 2>/dev/null || true)
+    [ -n "$result" ] && break
+    sleep 10
+  done
+  [ "$result" = success ] || die "CI ${result:-still running}: gh run view $run -R $repo --log-failed"
 fi
 
 # --- k12-infra ----------------------------------------------------------------
@@ -273,7 +286,7 @@ fi
 say "waiting for Image Updater to record ${sha:0:7} (a few minutes on the first deploy)"
 recorded=0
 for _ in $(seq 1 60); do
-  g pull -q --rebase origin main
+  g pull -q --rebase origin main || true # retried next round
   grep -qs "value: $sha" "apps/$name/.argocd-source-$name.yaml" && { recorded=1; break; }
   sleep 10
 done

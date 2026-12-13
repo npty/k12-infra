@@ -13,7 +13,19 @@ app=$1 key=$2 mode=${3:-}
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-g() { git -c credential.helper= -c credential.helper='!gh auth git-credential' "$@"; }
+# cap SECONDS CMD...: a laptop that sleeps leaves dead connections that hang forever.
+cap() {
+  perl -e '
+    my $secs = shift;
+    my $pid = fork // die "fork: $!\n";
+    if (!$pid) { setpgrp; exec @ARGV; exit 127 }
+    $SIG{ALRM} = sub { kill "TERM", -$pid; exit 124 };
+    alarm $secs;
+    waitpid $pid, 0;
+    exit($? & 127 ? 128 + ($? & 127) : $? >> 8);
+  ' "$@"
+}
+g() { cap 120 git -c credential.helper= -c credential.helper='!gh auth git-credential' "$@"; }
 g clone -q --depth 20 https://github.com/npty/k12-infra.git "$tmp/infra"
 values=$tmp/infra/apps/$app/values.yaml
 [ -f "$tmp/infra/apps/$app/auto.yaml" ] || die "$app was not made by new-app"
@@ -28,7 +40,7 @@ fi
 [ -n "$value" ] || die "empty value"
 
 secret=$app-env
-printf %s "$value" | ssh k12 "set -euo pipefail
+printf %s "$value" | cap 90 ssh -o ConnectTimeout=10 k12 "set -euo pipefail
   umask 077; f=\$(mktemp); trap 'rm -f \$f' EXIT
   jq -Rs '{stringData: {\"$key\": .}}' > \$f
   K() { sudo -n k3s kubectl \"\$@\"; }
@@ -63,6 +75,6 @@ if [ -n "$changed" ]; then
   echo "ok: $key set; $app rolls out with it in a few minutes"
 else
   # Same variable, new value: pods only read secrets at start.
-  ssh -n k12 "sudo -n k3s kubectl -n $app rollout restart deploy/$app" >/dev/null
+  cap 60 ssh -n -o ConnectTimeout=10 k12 "sudo -n k3s kubectl -n $app rollout restart deploy/$app" >/dev/null
   echo "ok: $key updated; $app restarted"
 fi
