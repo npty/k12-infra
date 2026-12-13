@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/k12-hello
     forcestring: true
   - name: web-app.image.tag
-    value: 14c38f5910cd312557a0fcfe13d97c8672f090f7
+    value: ca8868b81e35e4664820b23271b2f1455938dc2d
     forcestring: true
