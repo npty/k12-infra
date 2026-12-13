@@ -316,8 +316,8 @@ if [ $public = 1 ]; then
     sleep 6
   done
   [ "$code" = 200 ] || die "$url answered $code"
-  say "live: $url"
+  if [ $rolled = 1 ]; then say "live: $url"; else say "answering (version unknown): $url"; fi
 else
   say "in the cluster: http://$name.$name.svc.cluster.local"
 fi
-[ $rolled = 1 ] || say "NOT CHECKED: no ssh to K12, so the running pod's version was not confirmed"
+[ $rolled = 1 ] || say "NOT CHECKED: no ssh to K12. ${sha:0:7} is recorded and usually rolls out within 3 minutes, but the old version may still be serving"
