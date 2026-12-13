@@ -3,7 +3,9 @@
 # are local stdio servers for Claude Desktop/Code and are NOT hostable.
 # Host: whoop.npty.online. Change `host:` below and the tunnel route +
 # DNS CNAME together if Euro picks another name.
-# Image is upstream public GHCR (no build, no new app repo, no ghcr-pull).
+# Image is built from the fork npty/whoop-mcp-server (public GHCR package, no
+# ghcr-pull). Its deploy.yml bumps the sha tag below on every push to main.
+# Upstream releases no longer roll out here: merge them into the fork.
 # Upstream defaults: MCP_MODE=http, PORT=3000, DB_PATH=/data/whoop.db.
 # Storage: tokens + sign-ins in /data/whoop.db on a 1Gi PVC (single replica).
 # Secrets (NOT in git): Secret `whoop-mcp-server-secrets` in this namespace,
@@ -17,11 +19,9 @@ web-app:
   replicaCount: 1
 
   image:
-    repository: ghcr.io/yuridivonis/whoop-mcp-server
-    tag: "1"
-    # Always: the :1 tag moves with every 1.x release, so IfNotPresent
-    # would keep serving the first image cached on the node.
-    pullPolicy: Always
+    repository: ghcr.io/npty/whoop-mcp-server
+    tag: 9e227b6f210c479c0b03f11130bab88c8cf497b2
+    pullPolicy: IfNotPresent
 
   containerPort: 3000
 
