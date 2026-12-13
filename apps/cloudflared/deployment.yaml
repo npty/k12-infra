@@ -27,7 +27,13 @@ spec:
             - tunnel
             - --config
             - /etc/cloudflared/config/config.yaml
+            - --metrics
+            - 0.0.0.0:2000
             - run
+          # A config that cannot connect never becomes ready, so the old pod keeps serving.
+          readinessProbe:
+            httpGet: { path: /ready, port: 2000 }
+            periodSeconds: 5
           volumeMounts:
             - name: config
               mountPath: /etc/cloudflared/config

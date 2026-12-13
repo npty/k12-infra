@@ -1,0 +1,34 @@
+# Ingress for the in-cluster tunnel: one entry per public <name>.npty.online.
+# DNS is already covered by the *.npty.online wildcard (npty-org/infra), so
+# adding an entry here and pushing is all it takes; kustomize renames the
+# ConfigMap on change, which rolls the pod by itself.
+tunnel: 89e1de75-368e-4703-a7cb-f3322eece9cb
+credentials-file: /etc/cloudflared/creds/credentials.json
+ingress:
+- hostname: argocd.npty.online
+  service: https://argocd-server.argocd.svc.cluster.local:443
+  originRequest:
+    noTLSVerify: true
+- hostname: gym.npty.online
+  service: http://sentence-gym.sentence-gym.svc.cluster.local
+- hostname: console.npty.online
+  service: http://rail-console.rail-console.svc.cluster.local
+- hostname: articles.npty.online
+  service: http://article-archive.article-archive.svc.cluster.local
+- hostname: whoop.npty.online
+  service: http://whoop-mcp-server.whoop-mcp-server.svc.cluster.local
+- hostname: manga.npty.online
+  service: http://manga-reader.manga-reader.svc.cluster.local
+- hostname: queue.npty.online
+  service: http://wallet-queue.wallet-queue.svc.cluster.local
+- hostname: grafana.npty.online
+  service: http://victoria-metrics-grafana.monitoring.svc.cluster.local
+- hostname: gatus.npty.online
+  service: http://gatus.gatus.svc.cluster.local
+- hostname: otlp.npty.online
+  service: http://otlp-proxy.monitoring.svc.cluster.local
+- hostname: poke2.npty.online
+  service: http://poke-hub.poke-hub.svc.cluster.local
+- hostname: k12-hello.npty.online
+  service: http://k12-hello.k12-hello.svc.cluster.local
+- service: http_status:404
