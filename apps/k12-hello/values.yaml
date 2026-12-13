@@ -1,7 +1,9 @@
-# image.tag is written by Image Updater into .argocd-source-k12-hello.yaml.
+# The real tag is written by Image Updater into .argocd-source-k12-hello.yaml.
+# `pending` only lets the chart render before the first write.
 web-app:
   image:
     repository: ghcr.io/npty/k12-hello
+    tag: pending
     pullPolicy: IfNotPresent
   containerPort: 80
   service:
