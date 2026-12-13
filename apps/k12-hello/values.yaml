@@ -1,0 +1,15 @@
+# image.tag is written by Image Updater into .argocd-source-k12-hello.yaml.
+web-app:
+  image:
+    repository: ghcr.io/npty/k12-hello
+    pullPolicy: IfNotPresent
+  containerPort: 80
+  service:
+    port: 80
+    targetPort: 80
+  imagePullSecrets:
+    - name: ghcr-pull
+  host: ""
+  resources:
+    requests: { cpu: 10m, memory: 16Mi }
+    limits: { cpu: 200m, memory: 64Mi }
