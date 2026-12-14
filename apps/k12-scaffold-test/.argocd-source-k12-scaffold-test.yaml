@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/k12-scaffold-test
     forcestring: true
   - name: web-app.image.tag
-    value: 7d213a3d9833b4639a2a7057afea346ebaf5d431
+    value: db0bc81201c3684ffea1841c63fcc3d6567228ab
     forcestring: true
