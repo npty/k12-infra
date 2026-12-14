@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty-org/bangphae-home
+    forcestring: true
+  - name: web-app.image.tag
+    value: fe350f87ff25db68fabd00bfd166948bb81862bb
+    forcestring: true
