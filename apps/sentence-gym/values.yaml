@@ -3,7 +3,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/npty/sentence-gym-v0
-  tag: 7c3c9859bb00bfe07b9c014488d4f26319876ddb
+  tag: b3455bdf0bfbf8c7cded29416210f25b25593490
   # Immutable git-sha tag, bumped by the app repo's CI on every push to main.
   # Never use `latest` (see CLAUDE.md).
   pullPolicy: IfNotPresent
