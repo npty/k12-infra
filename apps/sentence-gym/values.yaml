@@ -1,74 +1,75 @@
 # Sentence Gym (npty/sentence-gym-v0) on the K12 rail.
-replicaCount: 1
+web-app:
+  replicaCount: 1
 
-image:
-  repository: ghcr.io/npty/sentence-gym-v0
-  tag: 3d3e89e33b9ae967995dd37f2dfde82a1b86fc89
-  # Immutable git-sha tag, bumped by the app repo's CI on every push to main.
-  # Never use `latest` (see CLAUDE.md).
-  pullPolicy: IfNotPresent
+  image:
+    repository: ghcr.io/npty/sentence-gym-v0
+    tag: 3d3e89e33b9ae967995dd37f2dfde82a1b86fc89
+    # Immutable git-sha tag, bumped by the app repo's CI on every push to main.
+    # Never use `latest` (see CLAUDE.md).
+    pullPolicy: IfNotPresent
 
-containerPort: 3000
+  containerPort: 3000
 
-service:
-  port: 80
-  targetPort: 3000
-  nodePort: 30080
+  service:
+    port: 80
+    targetPort: 3000
+    nodePort: 30080
 
-# GHCR package is private: pull via the ghcr-pull secret (created on K12).
-imagePullSecrets:
-  - name: ghcr-pull
+  # GHCR package is private: pull via the ghcr-pull secret (created on K12).
+  imagePullSecrets:
+    - name: ghcr-pull
 
-# Public hostname, routed via the in-cluster cloudflared tunnel (k12-tipis).
-host: gym.npty.online
+  # Public hostname, routed via the in-cluster cloudflared tunnel (k12-tipis).
+  host: gym.npty.online
 
-env:
-  - name: NODE_ENV
-    value: production
+  env:
+    - name: NODE_ENV
+      value: production
 
-# Mirrors the Vercel production env. Set values via the Rail Console
-# (secret sentence-gym-secrets), then redeploy. Optional: the pod runs
-# fine without them until they are set.
-secretEnv:
-  - name: TYPESAFE_API_KEY
-    secretName: sentence-gym-secrets
-    key: typesafe-api-key
-    optional: true
-  # Sign-in passphrase for history sync, and the Bearer token for /api/agent/*.
-  - name: SENTENCE_GYM_PASSPHRASE
-    secretName: sentence-gym-secrets
-    key: sentence-gym-passphrase
-    optional: true
-  - name: AGENT_API_TOKEN
-    secretName: sentence-gym-secrets
-    key: agent-api-token
-    optional: true
-  # The coach uses Gemini (OpenAI-compatible endpoint); the same key the
-  # voice-budget app uses. Without it the coach answers 503.
-  - name: GEMINI_API_KEY
-    secretName: sentence-gym-secrets
-    key: gemini-api-key
-    optional: true
+  # Mirrors the Vercel production env. Set values via the Rail Console
+  # (secret sentence-gym-secrets), then redeploy. Optional: the pod runs
+  # fine without them until they are set.
+  secretEnv:
+    - name: TYPESAFE_API_KEY
+      secretName: sentence-gym-secrets
+      key: typesafe-api-key
+      optional: true
+    # Sign-in passphrase for history sync, and the Bearer token for /api/agent/*.
+    - name: SENTENCE_GYM_PASSPHRASE
+      secretName: sentence-gym-secrets
+      key: sentence-gym-passphrase
+      optional: true
+    - name: AGENT_API_TOKEN
+      secretName: sentence-gym-secrets
+      key: agent-api-token
+      optional: true
+    # The coach uses Gemini (OpenAI-compatible endpoint); the same key the
+    # voice-budget app uses. Without it the coach answers 503.
+    - name: GEMINI_API_KEY
+      secretName: sentence-gym-secrets
+      key: gemini-api-key
+      optional: true
 
-resources:
-  requests:
-    cpu: 100m
-    memory: 256Mi
-  limits:
-    cpu: "1"
-    memory: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
 
-# History sync: one Postgres pod in this namespace (chart renders POSTGRES_URL
-# from the password in sentence-gym-secrets / postgres-password).
-postgres:
-  enabled: true
-  database: sentence_gym
-  user: sentence_gym
-  passwordSecret:
-    name: sentence-gym-secrets
-    key: postgres-password
+  # History sync: one Postgres pod in this namespace (chart renders POSTGRES_URL
+  # from the password in sentence-gym-secrets / postgres-password).
+  postgres:
+    enabled: true
+    database: sentence_gym
+    user: sentence_gym
+    passwordSecret:
+      name: sentence-gym-secrets
+      key: postgres-password
+    persistence:
+      size: 2Gi
+
   persistence:
-    size: 2Gi
-
-persistence:
-  enabled: false
+    enabled: false
