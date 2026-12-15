@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/article-archive
+    forcestring: true
+  - name: web-app.image.tag
+    value: 5df162c97f666d6470406ca8fd406c31a1daf8cf
+    forcestring: true
