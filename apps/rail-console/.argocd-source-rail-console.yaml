@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/rail-console
+    forcestring: true
+  - name: web-app.image.tag
+    value: 7210b258e43a8f1ccebeba533f55a4d614e139a5
+    forcestring: true
