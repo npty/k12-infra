@@ -29,8 +29,4 @@ ingress:
   service: http://otlp-proxy.monitoring.svc.cluster.local
 - hostname: poke2.npty.online
   service: http://poke-hub.poke-hub.svc.cluster.local
-- hostname: k12-hello.npty.online
-  service: http://k12-hello.k12-hello.svc.cluster.local
-- hostname: k12-scaffold-test.npty.online
-  service: http://k12-scaffold-test.k12-scaffold-test.svc.cluster.local
 - service: http_status:404
