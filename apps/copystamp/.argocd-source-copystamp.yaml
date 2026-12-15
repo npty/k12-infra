@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/copystamp
+    forcestring: true
+  - name: web-app.image.tag
+    value: 69f7cbfdf42f17617f0b7f80bd392e81b3e968ea
+    forcestring: true
