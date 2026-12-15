@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/bird-eyes
+    forcestring: true
+  - name: web-app.image.tag
+    value: be2d8067932d464dcf87f7e130d05e552a6ae9cb
+    forcestring: true
