@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/friendly-actual-budget
+    forcestring: true
+  - name: web-app.image.tag
+    value: 6b0c7f5798048857ce7224211c762169fbde5649
+    forcestring: true
