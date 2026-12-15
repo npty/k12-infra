@@ -47,8 +47,10 @@ app repo: push to main
 - Rollback: revert in the app repo and push. A tag edited here is overwritten by the newest image.
 - Remove: delete `apps/<app>/`, its route and monitor, push, then `kubectl delete namespace <app>` (the ApplicationSet keeps resources on purpose).
 
-## Apps not yet on the rail
+## Apps off the rail
 
-Apps with `argocd/applications/<app>.yaml` still bump `tag:` from their own CI with `K12_INFRA_TOKEN` (`set-k12-token <owner/repo>`). Migrate them to the flow above; do not copy that pattern for anything new. `vegapunk` stays, because its post-deploy gate reverts the tag it bumped.
+Only `vegapunk` still has `argocd/applications/vegapunk.yaml` and bumps `tag:` from its own CI with `K12_INFRA_TOKEN` (`set-k12-token <owner/repo>`), because its post-deploy gate reverts the tag it bumped. Do not copy that pattern for anything new.
+
+Two behaviours to expect on the rail: a workflow-only commit can build an image identical to the running one (same build time), so nothing rolls out and that is correct; and `apps/<app>/values.yaml` keeps the old `tag:` as a base while `.argocd-source-<app>.yaml` holds the live one.
 
 `selfHeal` reverts `kubectl edit`: change git, not the cluster.

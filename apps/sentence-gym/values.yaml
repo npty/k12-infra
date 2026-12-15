@@ -5,7 +5,7 @@ web-app:
   image:
     repository: ghcr.io/npty/sentence-gym-v0
     tag: 3d3e89e33b9ae967995dd37f2dfde82a1b86fc89
-    # Immutable git-sha tag, bumped by the app repo's CI on every push to main.
+    # Immutable git-sha tag; Image Updater records new ones on every push to main.
     # Never use `latest` (see CLAUDE.md).
     pullPolicy: IfNotPresent
 

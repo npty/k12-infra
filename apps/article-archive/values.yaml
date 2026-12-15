@@ -11,7 +11,7 @@ web-app:
   image:
     repository: ghcr.io/npty/article-archive
     tag: 1062b674ef88d709e062c3337023a0fb8f8b7698
-    # Immutable git-sha tag, bumped by the app repo's CI on every push to main.
+    # Immutable git-sha tag; Image Updater records new ones on every push to main.
     # Never use `latest` (see CLAUDE.md).
     pullPolicy: IfNotPresent
 

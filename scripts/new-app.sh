@@ -69,7 +69,7 @@ fi
 [ -f Dockerfile ] || die "no Dockerfile here"
 for cmd in git gh python3 perl curl; do command -v "$cmd" >/dev/null || die "$cmd not found"; done
 if [ -d .github/workflows ] && grep -rqs 'K12_INFRA_TOKEN' .github/workflows; then
-  die "this repo already bumps k12-infra from CI; it needs migrating, not new-app"
+  die "this repo bumps k12-infra from CI (old pattern); remove that step from the workflow and publish a sha tag only, not new-app"
 fi
 
 tmp=$(mktemp -d)

@@ -1,7 +1,8 @@
 # Bang Phae home walkthrough (npty-org/bangphae-home) on the K12 rail. Static
 # nginx site. Image built by the app repo's Actions workflow (job `publish`)
-# and pushed to GHCR (private package, pulled via ghcr-pull). The same workflow
-# rewrites the `tag` line below to the commit sha when K12_INFRA_TOKEN is set.
+# and pushed to GHCR (private package, pulled via ghcr-pull). ArgoCD Image
+# Updater records new git-sha tags (.argocd-source-bangphae-home.yaml); `tag`
+# below is only the base.
 #
 # Public hostname (bangphae.npty.online) is owned by Terraform (npty-org/infra,
 # environments/personal): DNS CNAME to the k12-managed tunnel, whose host-side

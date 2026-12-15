@@ -4,7 +4,7 @@
 # Host: whoop.npty.online. Change `host:` below and the tunnel route +
 # DNS CNAME together if Euro picks another name.
 # Image is built from the fork npty/whoop-mcp-server (public GHCR package, no
-# ghcr-pull). Its deploy.yml bumps the sha tag below on every push to main.
+# ghcr-pull). Image Updater records the new sha on every push to main.
 # Upstream releases no longer roll out here: merge them into the fork.
 # Upstream defaults: MCP_MODE=http, PORT=3000, DB_PATH=/data/whoop.db.
 # Storage: tokens + sign-ins in /data/whoop.db on a 1Gi PVC (single replica).

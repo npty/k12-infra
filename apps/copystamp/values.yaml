@@ -1,9 +1,9 @@
 # CopyStamp (npty/copystamp) on the K12 rail. One non-root Node process on 8080:
 # the static Next.js export plus a token-protected API (/api/signature stores the
 # owner's signature, /api/sign stamps a photo). Image built by the app repo's Actions workflow (job
-# `publish`) and pushed to GHCR (private package, pulled via ghcr-pull). The
-# same workflow commits the new git-sha tag below when K12_INFRA_TOKEN is set.
-# Immutable sha tags, so IfNotPresent is correct.
+# `publish`) and pushed to GHCR (private package, pulled via ghcr-pull). ArgoCD
+# Image Updater records new git-sha tags (.argocd-source-copystamp.yaml); `tag`
+# below is only the base. Immutable sha tags, so IfNotPresent is correct.
 #
 # Public hostname (copystamp.npty.online) is owned by Terraform (npty-org/infra,
 # environments/personal): DNS CNAME to the k12-managed tunnel, whose host-side
