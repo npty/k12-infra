@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/friendly-actual-budget
     forcestring: true
   - name: web-app.image.tag
-    value: 6b0c7f5798048857ce7224211c762169fbde5649
+    value: d0142da9b5f9a9d8d5cd50ba75189ae0e1810525
     forcestring: true
