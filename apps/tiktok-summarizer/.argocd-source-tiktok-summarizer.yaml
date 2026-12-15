@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty-org/tiktok-summarizer
+    forcestring: true
+  - name: web-app.image.tag
+    value: d1ae25648bda6d1f959ff3e8d484796bf2ca1e8d
+    forcestring: true
