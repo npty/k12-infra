@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/bank-statements
+    forcestring: true
+  - name: web-app.image.tag
+    value: a6812ad7bc003b30eed5f5f5bbf98e48f94c2438
+    forcestring: true
