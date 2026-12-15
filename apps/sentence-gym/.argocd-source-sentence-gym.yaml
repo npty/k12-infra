@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/sentence-gym-v0
+    forcestring: true
+  - name: web-app.image.tag
+    value: 23ebebd511024aaba9c33acb34143f05f0bc30ed
+    forcestring: true
