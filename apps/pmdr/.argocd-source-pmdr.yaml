@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty-org/pmdr
+    forcestring: true
+  - name: web-app.image.tag
+    value: e3b00d347ccdb0741c52b266e0b53a176c477c04
+    forcestring: true
