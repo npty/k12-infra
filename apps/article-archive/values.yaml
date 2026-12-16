@@ -35,6 +35,9 @@ web-app:
       value: /data
 
   secretEnv:
+    - name: API_TOKEN
+      secretName: article-archive-env
+      key: API_TOKEN
     - name: APP_PASSWORD
       secretName: article-archive-env
       key: APP_PASSWORD
