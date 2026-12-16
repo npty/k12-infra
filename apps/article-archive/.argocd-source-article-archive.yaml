@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/article-archive
     forcestring: true
   - name: web-app.image.tag
-    value: 5df162c97f666d6470406ca8fd406c31a1daf8cf
+    value: f4295e384d128ceef06c07995fadc0db31c4bcc9
     forcestring: true
