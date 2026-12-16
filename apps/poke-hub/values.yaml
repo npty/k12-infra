@@ -86,6 +86,9 @@ web-app:
       value: "32768"
 
   secretEnv:
+    - name: ARTICLE_ARCHIVE_API_TOKEN
+      secretName: poke-hub-env
+      key: ARTICLE_ARCHIVE_API_TOKEN
     - name: MCP_API_KEY
       secretName: poke-hub-secrets
       key: mcp-api-key
