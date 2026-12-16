@@ -113,7 +113,7 @@ config:
         - "[CERTIFICATE_EXPIRATION] > 720h"
     - name: Article Archive
       group: k12-apps
-      url: "https://articles.npty.online/"
+      url: "https://articles.npty.online/api/health"
       interval: 60s
       conditions:
         - "[STATUS] == 200"
