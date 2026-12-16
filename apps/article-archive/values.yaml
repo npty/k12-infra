@@ -34,6 +34,10 @@ web-app:
     - name: DATA_DIR
       value: /data
 
+  secretEnv:
+    - name: APP_PASSWORD
+      secretName: article-archive-env
+      key: APP_PASSWORD
   resources:
     requests:
       cpu: 100m
