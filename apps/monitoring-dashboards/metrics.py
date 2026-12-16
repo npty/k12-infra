@@ -8,6 +8,7 @@ Log contracts the dashboards depend on:
   friendly-actual-budget action:<operation>      status, durationMs; action:http-request method, path, httpStatus
   sentence-gym           event:user.action       action, outcome (ok|failed), duration_ms, detail, value
                          event:api.request       route, method, status, duration_ms               (already shipped)
+  article-archive        source of truth: npty/article-archive src/lib/log.ts (see article_archive below)
   copystamp              event:api.request       route, status, outcome, duration_ms; /api/sign: layout, signature, moved, ...
   vegapunk               event:query.completed   channel, outcome (ok|not_found|failed), duration_ms (needs app change)
   bank-statements        source of truth: npty/bank-statements src/events.ts (one JSON line per event, on stderr)
@@ -669,7 +670,128 @@ def bank_statements(H, ids, y):
     return P, y + 8
 
 
+# -- Article Archive --------------------------------------------------------------------------------------------
+
+def _rows(H, ids, title, expr, x, y, w, h, columns, desc="", no_value="Nothing in this range"):
+    """A table of single log lines, newest first. `columns` = [(field, header)]; time is always first."""
+    p = H.logs(ids, title, [H.lq(expr)], x, y, w, h, desc=desc)
+    fields = ["Time"] + [field for field, _ in columns]
+    p.update(type="table",
+             fieldConfig={"defaults": {"noValue": no_value, "custom": {"align": "auto"}}, "overrides": []},
+             options={"showHeader": True, "cellHeight": "sm", "footer": {"show": False}},
+             transformations=[
+                 {"id": "extractFields", "options": {"source": "labels", "format": "json", "replace": False}},
+                 {"id": "filterFieldsByName", "options": {"include": {"names": fields}}},
+                 {"id": "organize", "options": {"excludeByName": {}, "renameByName": dict(columns, Time="When"),
+                                                "indexByName": {field: i for i, field in enumerate(fields)}}}])
+    return p
+
+
+def article_archive(H, ids, y):
+    """Saving, reading and sending articles.
+
+    Log contract (npty/article-archive src/lib/log.ts, one JSON line per event; status is ok|created|exists|failed):
+      library.stats             total, read, unread, words, unread_minutes (after each change and hourly)
+      api.articles.add|create   status, id, title, host, via (api|web), source (url|content|html), words, images,
+                                images_failed, fetch_status, reason, error, duration_ms
+      api.fetch | api.recapture status, host or id, reason, error, duration_ms
+      page.article              status, id, title          api.articles.read  status, read (bool), title
+      api.kindle                status, id, title, bytes, error, duration_ms
+      auth.login | auth.rejected  status, reason, method, route
+    """
+    ns = '{kubernetes.pod_namespace="article-archive"}'
+    now = f"{ns} event:library.stats | last 1 by (_time)"
+    saves = f"{ns} event:in(api.articles.add, api.articles.create)"
+    failed = f"{ns} event:in(api.articles.add, api.articles.create, api.fetch, api.recapture) status:failed"
+    opens = f"{ns} event:page.article status:ok"
+    kindle = f"{ns} event:api.kindle"
+    blue = H.steps((H.BLUE, None))
+    bad = H.steps((H.GREEN, None), (H.ORANGE, 1), (H.RED, 5))
+
+    P = [_section(H, ids, y, "Library")]
+    y += 1
+    for i, (title, field, unit, desc) in enumerate((
+            ("Saved articles", "total", "short", "Everything in the library now."),
+            ("Unread", "unread", "short", "Saved and not marked read."),
+            ("Read", "read", "short", "Marked read."),
+            ("Unread reading time", "unread_minutes", "m", "Estimated time to clear the unread pile."))):
+        P.append(_hero(H, ids, title, f"{now} | stats max({field}) n", i * 6, y, 6, 5, blue, unit=unit, desc=desc,
+                       no_value="n/a"))
+    y += 5
+    P.append(H.timeseries(
+        ids, "Library over time",
+        [H.lq(f"{ns} event:library.stats | stats max(total) saved, max(unread) unread", "A", "statsRange", "1h")],
+        0, y, 24, 6, desc="Saved and unread articles, hourly."))
+    y += 6
+
+    P.append(_section(H, ids, y, "Saving, reading, Kindle (selected range)"))
+    y += 1
+    tiles = (
+        ("Saved", f"{saves} status:created", blue, "New articles added."),
+        ("Failed saves", failed, bad, "Links that could not be fetched or saved."),
+        ("Opened", opens, blue, "Article pages viewed."),
+        ("Marked read", f"{ns} event:api.articles.read status:ok read:true", blue, "Articles marked as read."),
+        ("Sent to Kindle", f"{kindle} status:ok", blue, "EPUBs mailed to the Kindle."),
+        ("Kindle failures", f"{kindle} status:failed", bad, "Sends that did not go out."),
+    )
+    for i, (title, query, thr, desc) in enumerate(tiles):
+        P.append(_hero(H, ids, title, f"{query} | stats count() n", i * 4, y, 4, 5, thr, desc=desc))
+    y += 5
+
+    P.append(_rows(
+        H, ids, "Recently saved", f"{saves} status:created | sort by (_time desc) | limit 50", 0, y, 24, 8,
+        [("title", "Title"), ("host", "Site"), ("via", "Via"), ("source", "Text from"), ("words", "Words"),
+         ("images", "Images"), ("images_failed", "Images missed"), ("duration_ms", "Took (ms)")],
+        desc="Via: api = an agent through Poke Hub, web = the app. Text from: url = fetched by the server."))
+    y += 8
+    P.append(_rows(
+        H, ids, "Failed saves and re-fetches", f"{failed} | sort by (_time desc) | limit 50", 0, y, 24, 7,
+        [("event", "Step"), ("host", "Site"), ("reason", "Reason"), ("error", "What happened")],
+        desc="Empty is good. 'incomplete' = the page needs JavaScript or a login: send the text as Markdown.",
+        no_value="No failures"))
+    y += 7
+
+    P.append(_stats_table(
+        H, ids, "Most opened",
+        f"{opens} | stats by (title) count() opens | sort by (opens desc) | limit 15",
+        0, y, 12, 9, [("title", "Article")], [("opens", "Opens", "bar", None)], desc="Which articles you return to."))
+    P.append(_stats_table(
+        H, ids, "Sites",
+        f"{ns} event:api.articles.add host:* | stats by (host) count() if (status:created) saved, "
+        f"count() if (status:failed) failed | sort by (saved desc) | limit 15",
+        12, y, 12, 9, [("host", "Site")], [("saved", "Saved", "bar", None), ("failed", "Failed", "fail", None)],
+        desc="Where articles come from, and which sites resist capture."))
+    y += 9
+
+    P.append(_rows(
+        H, ids, "Kindle sends", f"{kindle} | sort by (_time desc) | limit 30", 0, y, 24, 7,
+        [("title", "Title"), ("status", "Result"), ("bytes", "Size (bytes)"), ("duration_ms", "Took (ms)"),
+         ("error", "What happened")], desc="Each Send to Kindle press."))
+    y += 7
+
+    P.append(_section(H, ids, y, "Speed and access"))
+    y += 1
+    P.append(_hero(H, ids, "Save time (p95)", f"{saves} status:created | stats quantile(0.95, duration_ms) p95",
+                   0, y, 6, 5, _lat_thr(H, 8000, 30000), unit="ms", no_value="n/a",
+                   desc="95% of saves, images included, finish faster than this."))
+    P.append(_hero(H, ids, "Kindle time (p95)", f"{kindle} status:ok | stats quantile(0.95, duration_ms) p95",
+                   6, y, 6, 5, _lat_thr(H, 20000, 60000), unit="ms", no_value="n/a",
+                   desc="Build the EPUB, upload it and mail it."))
+    P.append(_hero(H, ids, "Failed sign-ins", f"{ns} event:auth.login status:failed | stats count() n", 12, y, 6, 5,
+                   bad, desc="Wrong password, or too many tries."))
+    P.append(_hero(H, ids, "Rejected requests", f"{ns} event:auth.rejected | stats count() n", 18, y, 6, 5, bad,
+                   desc="API calls or writes without a valid session or token, or from another site."))
+    y += 5
+    P.append(_stats_table(
+        H, ids, "Rejected, by reason",
+        f"{ns} event:auth.rejected | stats by (reason, method, route) count() times | sort by (times desc) | limit 10",
+        0, y, 24, 5, [("route", "Route"), ("method", "Method"), ("reason", "Reason")], [("times", "Times", "bar", None)],
+        desc="bad_token from Poke Hub means the two API tokens no longer match.", no_value="None"))
+    return P, y + 5
+
+
 BUILDERS = {
+    "article-archive": article_archive,
     "bank-statements": bank_statements,
     "bird-eyes": bird_eyes,
     "poke-hub": poke_hub,

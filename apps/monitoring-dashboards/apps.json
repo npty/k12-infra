@@ -7,7 +7,9 @@
     "gatus": "Article Archive",
     "host": "articles.npty.online",
     "tagline": "saved articles",
-    "notes": "Logs one event line per action (for example `page.home` with article, read and unread counts), so *Latest log lines* is the business view."
+    "err": "filter level:error OR (-level:* \"Error\")",
+    "warn": "filter level:warn OR (-level:* \"warn\")",
+    "notes": "The app logs one JSON line per event (`event`, `level`, `status`...); the library, saving, Kindle and access panels read those fields, so they only cover what happened since the JSON logging release. Errors are server faults (Kindle send, database, unhandled exceptions); warnings are expected refusals (a page that cannot be captured, wrong password, missing token). Gatus checks `/api/health`."
   },
   {
     "slug": "bird-eyes",
