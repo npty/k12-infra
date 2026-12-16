@@ -33,6 +33,11 @@ web-app:
       value: production
     - name: DATA_DIR
       value: /data
+    - name: PUBLIC_URL
+      value: https://articles.npty.online
+    # Poke Hub, in-cluster: Send to Kindle calls kindle.send through it.
+    - name: POKE_MCP_URL
+      value: http://poke-hub.poke-hub.svc.cluster.local/mcp
 
   secretEnv:
     - name: POKE_MCP_API_KEY

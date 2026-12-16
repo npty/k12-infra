@@ -64,6 +64,9 @@ web-app:
     # Send-to-Kindle address, the only one kindle.send can mail.
     - name: KINDLE_EMAIL
       value: ripzery_5psiRT@kindle.com
+    # Enables the articles.* tools. The public URL: it is also the base of the reader links.
+    - name: ARTICLE_ARCHIVE_BASE_URL
+      value: https://articles.npty.online
     # Enables the read-only logs.* tools. In-cluster only: VictoriaLogs has no auth.
     - name: VICTORIA_LOGS_BASE_URL
       value: http://vlsingle-victoria-metrics-vmks.monitoring.svc.cluster.local:9428
