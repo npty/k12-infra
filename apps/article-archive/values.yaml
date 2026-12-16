@@ -35,6 +35,9 @@ web-app:
       value: /data
 
   secretEnv:
+    - name: POKE_MCP_API_KEY
+      secretName: article-archive-env
+      key: POKE_MCP_API_KEY
     - name: API_TOKEN
       secretName: article-archive-env
       key: API_TOKEN
