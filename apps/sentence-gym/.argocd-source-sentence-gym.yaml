@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/sentence-gym-v0
     forcestring: true
   - name: web-app.image.tag
-    value: 23ebebd511024aaba9c33acb34143f05f0bc30ed
+    value: 9b4cc2cf4d6a3d48ecb27b722d5a86394152af62
     forcestring: true
