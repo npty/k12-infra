@@ -46,6 +46,9 @@ web-app:
       value: http://poke-hub.poke-hub.svc.cluster.local/mcp
 
   secretEnv:
+    - name: SIB_PDF_PASSWORD
+      secretName: bank-statements-env
+      key: SIB_PDF_PASSWORD
     - { name: GMAIL_CLIENT_ID, secretName: bank-statements-secrets, key: GMAIL_CLIENT_ID, optional: true }
     - { name: GMAIL_CLIENT_SECRET, secretName: bank-statements-secrets, key: GMAIL_CLIENT_SECRET, optional: true }
     - { name: GMAIL_REFRESH_TOKEN, secretName: bank-statements-secrets, key: GMAIL_REFRESH_TOKEN, optional: true }
