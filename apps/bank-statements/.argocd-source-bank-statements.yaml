@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/bank-statements
     forcestring: true
   - name: web-app.image.tag
-    value: b14da3cf847b7b4e2349aba2e3f85ec1bd19ce77
+    value: 8811e5ee1f3cddb1d697abbdb583ebd3c40b5251
     forcestring: true
