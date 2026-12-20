@@ -61,6 +61,13 @@ config:
         success-threshold: 2
         send-on-resolved: true
   endpoints:
+    - name: ploy
+      group: k12-apps
+      url: "https://ploy.npty.online/healthz"
+      interval: 60s
+      conditions:
+        - "[STATUS] == 200"
+        - "[CERTIFICATE_EXPIRATION] > 720h"
     # --- Public user-facing surface (through the Cloudflare tunnel) ---
     - name: Grafana
       group: monitoring

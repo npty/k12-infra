@@ -29,4 +29,6 @@ ingress:
   service: http://otlp-proxy.monitoring.svc.cluster.local
 - hostname: poke2.npty.online
   service: http://poke-hub.poke-hub.svc.cluster.local
+- hostname: ploy.npty.online
+  service: http://ploy.ploy.svc.cluster.local
 - service: http_status:404

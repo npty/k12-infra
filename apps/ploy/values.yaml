@@ -1,0 +1,20 @@
+# The deployed tag lives in .argocd-source-ploy.yaml, written by Image Updater.
+# `pending` only lets the chart render before the first write.
+web-app:
+  image:
+    repository: ghcr.io/npty/ploy
+    tag: pending
+    pullPolicy: IfNotPresent
+  containerPort: 80
+  service:
+    port: 80
+    targetPort: 80
+  host: "ploy.npty.online"
+  env:
+    - name: HOSTNAME
+      value: 0.0.0.0
+    - name: PORT
+      value: "80"
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: "1", memory: 512Mi }
