@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/ploy
     forcestring: true
   - name: web-app.image.tag
-    value: 87c8f9c2c4ca559e5a394fe6ffc0ec3800b9ee7c
+    value: 236482004ad52baa211e88da07666cc8064a9df9
     forcestring: true
