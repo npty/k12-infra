@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/invite
     forcestring: true
   - name: web-app.image.tag
-    value: c1f35f327ff85fc9f2bbf5da2d53e5652c06bb00
+    value: 9e3a85b5e8accc6f1d00142ca5e616a6c711cd25
     forcestring: true
