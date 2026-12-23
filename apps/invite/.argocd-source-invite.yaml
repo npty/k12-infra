@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/invite
+    forcestring: true
+  - name: web-app.image.tag
+    value: 351061640611924bc7299504340d06ea259939de
+    forcestring: true
