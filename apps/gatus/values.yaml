@@ -61,6 +61,13 @@ config:
         success-threshold: 2
         send-on-resolved: true
   endpoints:
+    - name: invite
+      group: k12-apps
+      url: "https://invite.npty.online/healthz"
+      interval: 60s
+      conditions:
+        - "[STATUS] == 200"
+        - "[CERTIFICATE_EXPIRATION] > 720h"
     - name: ploy
       group: k12-apps
       url: "https://ploy.npty.online/healthz"

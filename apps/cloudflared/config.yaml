@@ -31,4 +31,6 @@ ingress:
   service: http://poke-hub.poke-hub.svc.cluster.local
 - hostname: ploy.npty.online
   service: http://ploy.ploy.svc.cluster.local
+- hostname: invite.npty.online
+  service: http://invite.invite.svc.cluster.local
 - service: http_status:404
