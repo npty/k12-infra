@@ -15,6 +15,10 @@ web-app:
       value: 0.0.0.0
     - name: PORT
       value: "80"
+  secretEnv:
+    - name: SUANPHUENG_2026_PASSWORD
+      secretName: trips-env
+      key: SUANPHUENG_2026_PASSWORD
   resources:
     requests: { cpu: 50m, memory: 128Mi }
     limits: { cpu: "1", memory: 512Mi }
