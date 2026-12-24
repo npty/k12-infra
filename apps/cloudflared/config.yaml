@@ -33,4 +33,6 @@ ingress:
   service: http://ploy.ploy.svc.cluster.local
 - hostname: invite.npty.online
   service: http://invite.invite.svc.cluster.local
+- hostname: trips.npty.online
+  service: http://trips.trips.svc.cluster.local
 - service: http_status:404
