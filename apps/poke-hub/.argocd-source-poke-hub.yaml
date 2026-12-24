@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/poke-hub
     forcestring: true
   - name: web-app.image.tag
-    value: 19a76f184df0b5c5d7da985b286f9042c1d73810
+    value: 50191e30c0cae1df6e8204dbedbc88cbd7c21b42
     forcestring: true
