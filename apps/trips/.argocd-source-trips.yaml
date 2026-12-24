@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/trips
+    forcestring: true
+  - name: web-app.image.tag
+    value: 343a84e1570c3f57a35f7d6d3cf277e16da4d1ce
+    forcestring: true
