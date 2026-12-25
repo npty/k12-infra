@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty-org/bangphae-home
     forcestring: true
   - name: web-app.image.tag
-    value: fe350f87ff25db68fabd00bfd166948bb81862bb
+    value: 68d580517cba95997e28e3330e9c37ed5be41dc5
     forcestring: true
