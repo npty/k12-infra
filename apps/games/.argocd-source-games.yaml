@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/games
     forcestring: true
   - name: web-app.image.tag
-    value: 67989d1bbfeb2786fb0e093a8225b02118c38ff3
+    value: 58295c7cd677cc90e8567a0d02339b69eaf0299a
     forcestring: true
