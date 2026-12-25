@@ -1,0 +1,8 @@
+helm:
+  parameters:
+  - name: web-app.image.repository
+    value: ghcr.io/npty/think
+    forcestring: true
+  - name: web-app.image.tag
+    value: 8d9aa1017a36274e34f1d38011d18e5ae02fd33f
+    forcestring: true
