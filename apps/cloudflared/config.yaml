@@ -35,4 +35,6 @@ ingress:
   service: http://invite.invite.svc.cluster.local
 - hostname: trips.npty.online
   service: http://trips.trips.svc.cluster.local
+- hostname: games.npty.online
+  service: http://games.games.svc.cluster.local
 - service: http_status:404

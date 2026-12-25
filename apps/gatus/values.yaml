@@ -61,6 +61,13 @@ config:
         success-threshold: 2
         send-on-resolved: true
   endpoints:
+    - name: games
+      group: k12-apps
+      url: "https://games.npty.online/healthz"
+      interval: 60s
+      conditions:
+        - "[STATUS] == 200"
+        - "[CERTIFICATE_EXPIRATION] > 720h"
     - name: trips
       group: k12-apps
       url: "https://trips.npty.online/healthz"

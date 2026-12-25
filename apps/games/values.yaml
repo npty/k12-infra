@@ -1,0 +1,20 @@
+# The deployed tag lives in .argocd-source-games.yaml, written by Image Updater.
+# `pending` only lets the chart render before the first write.
+web-app:
+  image:
+    repository: ghcr.io/npty/games
+    tag: pending
+    pullPolicy: IfNotPresent
+  containerPort: 8080
+  service:
+    port: 80
+    targetPort: 8080
+  host: "games.npty.online"
+  env:
+    - name: HOSTNAME
+      value: 0.0.0.0
+    - name: PORT
+      value: "8080"
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: "1", memory: 512Mi }
