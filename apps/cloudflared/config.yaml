@@ -37,4 +37,6 @@ ingress:
   service: http://trips.trips.svc.cluster.local
 - hostname: games.npty.online
   service: http://games.games.svc.cluster.local
+- hostname: think.npty.online
+  service: http://think.think.svc.cluster.local
 - service: http_status:404
