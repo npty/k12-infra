@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/trips
     forcestring: true
   - name: web-app.image.tag
-    value: 4d1870e80aa9a7566d0c7e3e545c79e41ff909a6
+    value: 6b9b97027bb08779f4e84a4982a9656d2f13a810
     forcestring: true
