@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/npty/bird-eyes
     forcestring: true
   - name: web-app.image.tag
-    value: be2d8067932d464dcf87f7e130d05e552a6ae9cb
+    value: 22deebce32b9de607b7cdfd653fe5e8154ba3967
     forcestring: true
